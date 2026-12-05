@@ -4,7 +4,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
 import { bySlug } from "@/lib/menu";
-import { buildGeometry, giftBox } from "./shapes";
+import { buildGeometry, giftBox, bakeMaterial } from "./shapes";
+import Studio from "./Studio";
 import { stages, scrollState } from "./stages";
 
 type Cloud = { pos: Float32Array; col: Float32Array; nrm: Float32Array };
@@ -130,7 +131,7 @@ function Morph({ count }: { count: number }) {
       uniforms: { uMix: { value: 0 }, uTime: { value: 0 }, uSize: { value: 26 }, uAlpha: { value: 0 } },
     });
     // alphaHash = dithered dissolve: the solid model "crumbles" into the particles
-    const sm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.02, alphaHash: true, transparent: false, side: THREE.DoubleSide });
+    const sm = bakeMaterial({ alphaHash: true });
     const sh = new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false });
     return { geometry: g, material: m, solidMat: sm, shadowMat: sh };
   }, [clouds, count]);
@@ -191,6 +192,7 @@ function Morph({ count }: { count: number }) {
   const s = size.width < 700 ? 0.62 : size.width < 900 ? 0.75 : 1;
   return (
     <>
+      <Studio />
       <hemisphereLight args={["#fff4e6", "#d9b08c", 1.1]} />
       <directionalLight position={[-3, 5, 4]} intensity={2.1} color="#ffe8cc" />
       <directionalLight position={[4, -1, -3]} intensity={0.7} color="#a9c1ff" />

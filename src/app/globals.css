@@ -104,11 +104,17 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
   position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
   width: min(720px, calc(100vw - 24px)); border-radius: 28px; padding: 14px;
   display: grid; grid-template-columns: 1fr 1fr; gap: 4px; animation: pop .28s cubic-bezier(.3,1.4,.5,1);
+  /* solid card: nested backdrop-filter can't blur inside the glass toolbar, so don't rely on it */
+  background: linear-gradient(160deg, #F7ECDF 0%, #EFDCC6 100%);
+  border: 1px solid rgba(122, 62, 38, 0.16);
+  box-shadow: 0 28px 60px -18px rgba(58, 29, 18, 0.45), 0 8px 20px -8px rgba(122, 62, 38, 0.25), inset 0 1px 0 rgba(255,255,255,.8);
 }
+/* invisible bridge over the gap so the pointer never "leaves" while moving down */
+.mega::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; }
 .mega-item { padding: 14px 16px; border-radius: 18px; display: flex; flex-direction: column; gap: 2px; transition: background .2s, transform .2s; }
 .mega-item strong { font-size: 17px; color: var(--terracotta); }
-.mega-item span { font-size: 14px; color: var(--muted); }
-.mega-item:hover { background: rgba(255,255,255,.5); transform: translateY(-1px); }
+.mega-item span { font-size: 14px; color: #6b4636; }
+.mega-item:hover { background: #FBF4EC; box-shadow: 3px 4px 10px var(--clay-lo), inset 0 0 0 1px rgba(122,62,38,.08); transform: translateY(-1px); }
 .mega-item.all { grid-column: 1 / -1; align-items: center; }
 @keyframes pop { from { opacity: 0; transform: translate(-50%, -8px) scale(.98); } }
 
@@ -184,10 +190,11 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 26px; }
 .tile { overflow: hidden; display: flex; flex-direction: column; transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
 .tile:hover { transform: translateY(-4px) rotate(-.4deg); }
-.tile-art { position: relative; aspect-ratio: 4/3; display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, var(--sand-3), var(--sand-2)); }
-.blob { width: 58%; aspect-ratio: 1; border-radius: 47% 53% 50% 50% / 52% 46% 54% 48%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 55%, white), var(--c) 55%, color-mix(in srgb, var(--c) 70%, black)); box-shadow: 14px 18px 30px rgba(90,45,25,.28), inset -10px -12px 24px rgba(0,0,0,.18), inset 8px 8px 16px rgba(255,255,255,.25); transition: transform .5s; }
-.tile:hover .blob { transform: rotate(12deg) scale(1.04); }
-.tag-price { position: absolute; top: 14px; left: 14px; font-family: var(--f-hand); font-size: 22px; background: #c8a97c; color: var(--ink); padding: 2px 14px 2px 18px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); }
+.tile-art { position: relative; aspect-ratio: 4/3; display: block; overflow: hidden; background: var(--sand-2); }
+.tile-photo { object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1), filter .4s; filter: saturate(.95) sepia(.06); }
+.tile:hover .tile-photo { transform: scale(1.06) rotate(-.6deg); filter: saturate(1.05); }
+.tile-art::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 -40px 50px -30px rgba(58,29,18,.25); }
+.tag-price { z-index: 1; position: absolute; top: 14px; left: 14px; font-family: var(--f-hand); font-size: 22px; background: #c8a97c; color: var(--ink); padding: 2px 14px 2px 18px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); }
 .tile-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .tile-body h3 { font-family: var(--f-display); font-size: 24px; color: var(--terracotta); }
 .tile-body .atc { margin-top: auto; }

@@ -12,7 +12,16 @@ export default function Toolbar() {
   const setOpen = useCart((s) => s.setOpen);
   const { user } = useUser();
   const bar = useRef<HTMLElement>(null);
+  const closeT = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => setMounted(true), []);
+  // open instantly, close after a short grace period so crossing the gap doesn't dismiss it
+  const openMenu = () => { if (closeT.current) clearTimeout(closeT.current); setMenu(true); };
+  const closeSoon = () => { if (closeT.current) clearTimeout(closeT.current); closeT.current = setTimeout(() => setMenu(false), 280); };
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    window.addEventListener("keydown", k);
+    return () => { window.removeEventListener("keydown", k); if (closeT.current) clearTimeout(closeT.current); };
+  }, []);
 
   // magnetic hover on toolbar items
   useEffect(() => {
@@ -30,12 +39,12 @@ export default function Toolbar() {
   const initial = user?.user_metadata?.full_name?.[0] ?? user?.email?.[0];
 
   return (
-    <header className="toolbar glass" ref={bar} onMouseLeave={() => setMenu(false)}>
+    <header className="toolbar glass" ref={bar} onMouseLeave={closeSoon}>
       <Link href="/" className="brand" data-mag aria-label="Bake Hugs home">
         <span className="brand-mark" aria-hidden>♥</span> Bake Hugs
       </Link>
       <nav className="tb-links">
-        <button data-mag className="tb-link" aria-expanded={menu} onClick={() => setMenu((m) => !m)} onMouseEnter={() => setMenu(true)}>
+        <button data-mag className="tb-link" aria-expanded={menu} onClick={() => setMenu((m) => !m)} onMouseEnter={openMenu}>
           Shop <span className={"chev" + (menu ? " up" : "")}>⌄</span>
         </button>
         <Link data-mag className="tb-link hide-sm" href="/#promise">Our promise</Link>
@@ -48,7 +57,7 @@ export default function Toolbar() {
         </button>
       </div>
       {menu && (
-        <div className="mega glass" role="menu">
+        <div className="mega" role="menu" onMouseEnter={openMenu} onMouseLeave={closeSoon}>
           {categories.map((c) => (
             <Link key={c.slug} href={`/shop/${c.slug}`} className="mega-item" onClick={() => setMenu(false)}>
               <strong>{c.name}</strong>

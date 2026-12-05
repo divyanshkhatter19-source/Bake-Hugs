@@ -58,7 +58,7 @@ export const products: Product[] = [
   { slug: "brookie", name: "Brookie", category: "brownies", blurb: "Half brownie, half cookie.", variants: [{ label: "1 tin", price: 139 }], shelfLife: "Best within 3 days", storage: "shelf", tags: ["eggless"], shape: { kind: "brownie", topping: "cookie" } },
   // Breads
   { slug: "banana-walnut-chocolate-bread", name: "Banana Walnut Chocolate Bread", category: "breads", blurb: "Ripe banana loaf with walnuts and chocolate.", variants: [{ label: "450 g (Small)", price: 499 }, { label: "900 g (Large)", price: 899 }], shelfLife: "7–10 days in the refrigerator", storage: "fridge", tags: ["eggless"], shape: { kind: "loaf", crust: "#7a4a24", crumb: "#c99a5e", chocolate: true } },
-  { slug: "jowar-bread", name: "Jowar Bread", category: "breads", blurb: "Sorghum loaf with a pumpkin-seed crust.", variants: [{ label: "Small", price: 299 }], shelfLife: "Refrigerate, 2–4 days in an airtight container", storage: "fridge", tags: ["millet"], shape: { kind: "loaf", crust: "#b98a55", crumb: "#e3cfa6", seeds: true } },
+  { slug: "jowar-bread", name: "Jowar Bread", category: "breads", blurb: "Sorghum loaf with a pumpkin-seed crust.", variants: [{ label: "Small", price: 299 }], shelfLife: "Refrigerate, 2–4 days in an airtight container", storage: "fridge", tags: ["millet"], shape: { kind: "loaf", crust: "#b98a55", crumb: "#d2b383", seeds: true } },
   { slug: "ragi-bread", name: "Ragi Bread", category: "breads", blurb: "Finger-millet loaf, dark and nutty.", variants: [{ label: "Small", price: 299 }], shelfLife: "Refrigerate, 2–4 days in an airtight container", storage: "fridge", tags: ["millet"], shape: { kind: "loaf", crust: "#4a3128", crumb: "#6b4a3d", seeds: true } },
   // Punch
   { slug: "dates-dry-fruit-punch", name: "Dates Dry-fruit Punch", category: "punch", blurb: "Dates, almonds and pistachios rolled by hand.", variants: [{ label: "500 g", price: 699 }, { label: "1 kg", price: 1299 }], shelfLife: "15–20 days in an airtight container", storage: "shelf", tags: ["no added sugar"], shape: { kind: "balls", color: "#6b3a1f", coat: "nuts" } },
@@ -88,4 +88,7 @@ export const brand = {
 
 export const bySlug = (slug: string) => products.find((p) => p.slug === slug);
 export const byCategory = (c: CategorySlug) => products.filter((p) => p.category === c);
+/** Product photo (from the printed menu), served from /public/products. */
+export const productImage = (slug: string) => `/products/${slug}.jpg`;
+
 export const inr = (n: number) => "₹" + n.toLocaleString("en-IN");

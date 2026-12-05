@@ -1,18 +1,14 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Product } from "@/lib/menu";
-import { inr } from "@/lib/menu";
+import { inr, productImage } from "@/lib/menu";
 import AddToCart from "./AddToCart";
-
-const swatch = (p: Product) => {
-  const s = p.shape;
-  return s.kind === "cookie" ? s.dough : s.kind === "brownie" ? "#2b150b" : s.kind === "loaf" ? s.crust : s.kind === "balls" ? s.color : s.base;
-};
 
 export default function ProductTile({ p }: { p: Product }) {
   return (
     <article className="tile clay">
-      <Link href={`/product/${p.slug}`} className="tile-art" style={{ ["--c" as string]: swatch(p) }} aria-label={p.name}>
-        <span className="blob" />
+      <Link href={`/product/${p.slug}`} className="tile-art" aria-label={p.name}>
+        <Image src={productImage(p.slug)} alt={p.name} fill sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px" className="tile-photo" />
         <span className="tag-price">from {inr(p.variants[0].price)}</span>
       </Link>
       <div className="tile-body">
