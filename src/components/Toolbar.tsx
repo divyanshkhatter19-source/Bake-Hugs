@@ -1,0 +1,63 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { categories } from "@/lib/menu";
+import { useCart, cartCount } from "@/store/cart";
+import { useUser } from "@/lib/useUser";
+
+export default function Toolbar() {
+  const [menu, setMenu] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const lines = useCart((s) => s.lines);
+  const setOpen = useCart((s) => s.setOpen);
+  const { user } = useUser();
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => setMounted(true), []);
+
+  // magnetic hover on toolbar items
+  useEffect(() => {
+    const items = bar.current?.querySelectorAll<HTMLElement>("[data-mag]") ?? [];
+    const on = (e: PointerEvent) => {
+      const el = e.currentTarget as HTMLElement, r = el.getBoundingClientRect();
+      el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.25}px)`;
+    };
+    const off = (e: PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = "");
+    items.forEach((el) => { el.addEventListener("pointermove", on); el.addEventListener("pointerleave", off); });
+    return () => items.forEach((el) => { el.removeEventListener("pointermove", on); el.removeEventListener("pointerleave", off); });
+  }, []);
+
+  const n = mounted ? cartCount(lines) : 0;
+  const initial = user?.user_metadata?.full_name?.[0] ?? user?.email?.[0];
+
+  return (
+    <header className="toolbar glass" ref={bar} onMouseLeave={() => setMenu(false)}>
+      <Link href="/" className="brand" data-mag aria-label="Bake Hugs home">
+        <span className="brand-mark" aria-hidden>♥</span> Bake Hugs
+      </Link>
+      <nav className="tb-links">
+        <button data-mag className="tb-link" aria-expanded={menu} onClick={() => setMenu((m) => !m)} onMouseEnter={() => setMenu(true)}>
+          Shop <span className={"chev" + (menu ? " up" : "")}>⌄</span>
+        </button>
+        <Link data-mag className="tb-link hide-sm" href="/#promise">Our promise</Link>
+        <Link data-mag className="tb-link hide-sm" href="/track">Track order</Link>
+      </nav>
+      <div className="tb-right">
+        <Link data-mag href="/account" className="tb-avatar" aria-label="Account">{initial ? initial.toUpperCase() : "☺"}</Link>
+        <button data-mag className="clay-btn tb-cart" onClick={() => setOpen(true)}>
+          Cart {n > 0 && <span className="badge">{n}</span>}
+        </button>
+      </div>
+      {menu && (
+        <div className="mega glass" role="menu">
+          {categories.map((c) => (
+            <Link key={c.slug} href={`/shop/${c.slug}`} className="mega-item" onClick={() => setMenu(false)}>
+              <strong>{c.name}</strong>
+              <span>{c.tagline}</span>
+            </Link>
+          ))}
+          <Link href="/shop" className="mega-item all" onClick={() => setMenu(false)}><strong>All products →</strong></Link>
+        </div>
+      )}
+    </header>
+  );
+}
