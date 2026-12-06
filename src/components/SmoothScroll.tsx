@@ -33,12 +33,12 @@ export default function SmoothScroll() {
         const k = Number(el.dataset.stage);
         if (r.top <= center) target = k + Math.min(1, (center - r.top) / r.height) - 0.5;
       }
-      // Hold each model formed for a stretch of scrolling: the morph to stage k
-      // finishes when section k's top is ~38% down the screen (not exactly at 0),
-      // and only starts breaking up again once it has scrolled ~10% past the top.
+      // Hold each model formed for ~80% of a screen of scrolling: the morph to
+      // stage k finishes when section k's top is ~45% down the screen, and only
+      // starts breaking up again once it has scrolled ~33% past the top.
       const base = Math.floor(target);
       const f = target - base;
-      const held = base + smoothstep(0.1, 0.62, f);
+      const held = base + smoothstep(0.32, 0.56, f);
       scrollState.target = Math.max(0, Math.min(stages.length - 1, held));
       window.dispatchEvent(new CustomEvent("bh:stage", { detail: Math.round(scrollState.target) }));
     };
