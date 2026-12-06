@@ -143,5 +143,31 @@ do $$ begin
   end if;
 end $$;
 
--- Make Rashi an admin after she signs in once with her phone:
--- update public.profiles set role = 'admin' where phone = '+91XXXXXXXXXX';
+
+-- ─── Admins by phone ───────────────────────────────────────────────────
+-- Numbers listed here get role 'admin' when they first sign in. Not readable through the API.
+create table if not exists public.admin_phones (
+  phone text primary key check (phone ~ '^\+\d{8,15}$'),
+  note text
+);
+alter table public.admin_phones enable row level security;
+revoke all on public.admin_phones from anon, authenticated;
+insert into public.admin_phones (phone, note) values ('+919460974055', 'Rashi Khattar (Bake Hugs)')
+on conflict (phone) do nothing;
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare p text := case when new.phone is not null and new.phone <> '' then '+' || ltrim(new.phone, '+') end;
+begin
+  insert into public.profiles (id, full_name, phone, email, role)
+  values (new.id, new.raw_user_meta_data->>'full_name', p, nullif(new.email, ''),
+          case when exists (select 1 from public.admin_phones a where a.phone = p) then 'admin' else 'customer' end)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+revoke execute on function public.handle_new_user() from anon, authenticated, public;
+
+update public.profiles pr set role = 'admin'
+from public.admin_phones a where a.phone = pr.phone and pr.role <> 'admin';
+
+-- To add another admin: insert into public.admin_phones (phone) values ('+91XXXXXXXXXX');

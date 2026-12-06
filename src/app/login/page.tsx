@@ -19,7 +19,8 @@ export default function LoginPage() {
 function Login() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = safeNext(params.get("next"));
+  const asked = params.get("next");
+  const next = safeNext(asked);
   const { user, profile, ready, configured, refresh } = useUser();
 
   const [step, setStep] = useState<Step>("phone");
@@ -35,8 +36,8 @@ function Login() {
   useEffect(() => {
     if (!ready || !user) return;
     if (profile && !profile.full_name) setStep("details");
-    else if (profile) router.replace(next);
-  }, [ready, user, profile, next, router]);
+    else if (profile) router.replace(profile.role === "admin" && !asked ? "/admin" : next);
+  }, [ready, user, profile, next, asked, router]);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -115,7 +116,7 @@ function Login() {
         {step === "details" && profile && (
           <>
             <p className="muted">Signed in as <strong>{pretty(profile.phone ?? phone)}</strong>. Save your details once and checkout fills itself.</p>
-            <DetailsForm profile={profile} cta="Save and continue" onSaved={async () => { await refresh(); router.replace(next); }} />
+            <DetailsForm profile={profile} cta="Save and continue" onSaved={async () => { await refresh(); router.replace(profile.role === "admin" && !asked ? "/admin" : next); }} />
           </>
         )}
 
