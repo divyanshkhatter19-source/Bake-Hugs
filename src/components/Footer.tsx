@@ -3,7 +3,7 @@ import { brand } from "@/lib/menu";
 
 export default function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer" data-zone>
       <div className="foot-inner">
         <div>
           <p className="hand big">Bake Hugs</p>

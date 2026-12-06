@@ -102,22 +102,31 @@ function shadowTexture() {
 const TOOLBAR_PX = 84; // bottom edge of the floating toolbar on phones
 const HALF_FOV = Math.tan(THREE.MathUtils.degToRad(19)); // camera fov 38
 
-/** World-space y and scale that fit the model above stage `n`'s copy card. */
-function phoneZone(n: number, camZ: number, vh: number, baseScale: number) {
+/** Largest strip of screen (px) not covered by a copy card, between toolbar and rail. */
+function freeBand(vh: number) {
+  const top0 = TOOLBAR_PX, bot0 = vh - 80; // rail sits along the bottom on phones
+  const cards = [...document.querySelectorAll<HTMLElement>("[data-zone]")]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.bottom > top0 && r.top < bot0)
+    .map((r) => [Math.max(top0, r.top - 10), Math.min(bot0, r.bottom + 10)] as const)
+    .sort((p, q) => p[0] - q[0]);
+  let best = { top: top0, bottom: top0 }, cursor = top0;
+  for (const [t, b] of [...cards, [bot0, bot0] as const]) {
+    if (t - cursor > best.bottom - best.top) best = { top: cursor, bottom: t };
+    cursor = Math.max(cursor, b);
+  }
+  return best;
+}
+
+/** World-space y and scale that fit the model in the visible free band. */
+function phoneZone(camZ: number, vh: number, baseScale: number) {
   const visHalf = camZ * HALF_FOV;
   const pxToWorld = (2 * visHalf) / vh;
-  let bottom = vh * 0.5; // default: top half of the screen
-  const sec = document.querySelector<HTMLElement>(`[data-stage="${n}"]`);
-  const card = sec?.querySelector<HTMLElement>("[data-zone]");
-  if (sec && card) {
-    // card offset inside its (screen-tall) section = where it sits when the stage is at rest
-    bottom = card.getBoundingClientRect().top - sec.getBoundingClientRect().top - 10;
-  }
-  bottom = Math.max(bottom, TOOLBAR_PX + vh * 0.2);
-  const center = (TOOLBAR_PX + bottom) / 2;
-  const avail = (bottom - TOOLBAR_PX) * pxToWorld;
+  const band = freeBand(vh);
+  const h = Math.max(band.bottom - band.top, vh * 0.16);
+  const center = (band.top + band.bottom) / 2;
   // model radius is about 1.25·k; leave some air above and below
-  return { y: visHalf - center * pxToWorld, k: Math.min(baseScale, avail / 2 / 1.2) };
+  return { y: visHalf - center * pxToWorld, k: Math.min(baseScale, (h * pxToWorld) / 2 / 1.2) };
 }
 
 const smooth = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
@@ -127,6 +136,7 @@ function Morph({ count }: { count: number }) {
   const solid = useRef<THREE.Mesh>(null!);
   const shadow = useRef<THREE.Mesh>(null!);
   const seg = useRef(-1);
+  const phone = useRef({ y: 0.9, k: 0.5 });
   const shown = useRef(-1);
   const { camera, size } = useThree();
   const baseScale = size.width < 700 ? 0.62 : size.width < 900 ? 0.75 : 1;
@@ -210,10 +220,13 @@ function Morph({ count }: { count: number }) {
     if (narrow) {
       // Phones: park the model in the free band between the toolbar and the
       // copy card of each stage, sized to fit it, so the card never covers it.
-      const za = phoneZone(i, camera.position.z, size.height, baseScale);
-      const zb = phoneZone(i + 1, camera.position.z, size.height, baseScale);
-      y = THREE.MathUtils.lerp(za.y, zb.y, ease);
-      k = THREE.MathUtils.lerp(za.k, zb.k, ease);
+      // the promise halo wraps its centred card instead of hunting for a gap
+      const z = stages[near].type === "scatter" ? { y: 0, k: baseScale } : phoneZone(camera.position.z, size.height, baseScale);
+      const damp = Math.min(1, dt * 6); // glide when the free band jumps
+      phone.current.y += (z.y - phone.current.y) * damp;
+      phone.current.k += (z.k - phone.current.k) * damp;
+      y = phone.current.y;
+      k = phone.current.k;
     } else {
       y = THREE.MathUtils.lerp(A.lift ?? 0, B.lift ?? 0, ease);
       k = THREE.MathUtils.lerp(A.size ?? 1, B.size ?? 1, ease) * baseScale;

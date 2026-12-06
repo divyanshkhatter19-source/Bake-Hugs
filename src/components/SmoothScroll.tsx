@@ -7,6 +7,11 @@ import { scrollState, stages } from "@/three/stages";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
 /** Smooth scroll + maps scroll position to the 3D stage index + GSAP reveals. */
 export default function SmoothScroll() {
   useEffect(() => {
@@ -28,7 +33,13 @@ export default function SmoothScroll() {
         const k = Number(el.dataset.stage);
         if (r.top <= center) target = k + Math.min(1, (center - r.top) / r.height) - 0.5;
       }
-      scrollState.target = Math.max(0, Math.min(stages.length - 1, target));
+      // Hold each model formed for a stretch of scrolling: the morph to stage k
+      // finishes when section k's top is ~38% down the screen (not exactly at 0),
+      // and only starts breaking up again once it has scrolled ~10% past the top.
+      const base = Math.floor(target);
+      const f = target - base;
+      const held = base + smoothstep(0.1, 0.62, f);
+      scrollState.target = Math.max(0, Math.min(stages.length - 1, held));
       window.dispatchEvent(new CustomEvent("bh:stage", { detail: Math.round(scrollState.target) }));
     };
     window.addEventListener("scroll", map, { passive: true });
