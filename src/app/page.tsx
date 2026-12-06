@@ -57,10 +57,10 @@ export default function Home() {
           <p className="eyebrow">How ordering works</p>
           <h2 className="display-md">Pack a box, send it on WhatsApp</h2>
           <ol className="steps">
-            <li><strong>Fill your box.</strong> Pick sizes and add them to your cart.</li>
-            <li><strong>Enter your PIN code.</strong> We work out the earliest delivery date from Jaipur.</li>
-            <li><strong>Send on WhatsApp.</strong> Your order goes straight to Rashi with everything filled in.</li>
-            <li><strong>Track it.</strong> Follow it from the oven to your door.</li>
+            <li><strong>Fill your box.</strong> <span>Pick sizes and add them to your cart.</span></li>
+            <li><strong>Enter your PIN code.</strong> <span>We work out the earliest delivery date from Jaipur.</span></li>
+            <li><strong>Send on WhatsApp.</strong> <span>Your order goes straight to Rashi with everything filled in.</span></li>
+            <li><strong>Track it.</strong> <span>Follow it from the oven to your door.</span></li>
           </ol>
           <div className="hero-cta">
             <Link href="/shop" className="clay-btn primary">Start your box</Link>

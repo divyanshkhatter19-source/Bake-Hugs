@@ -254,6 +254,15 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
   .product-stage .clay-btn { padding: 10px 18px; font-size: 14px; }
   .product-stage .link { font-size: 14px; }
   .product-stage p { margin: 0; }
+  /* gift: short card so the box has the top half of the screen */
+  .gift { padding: 0 var(--gutter) calc(92px + env(safe-area-inset-bottom)); }
+  .gift-copy { width: 100%; padding: 16px 18px; border-radius: 24px; }
+  .gift-copy .display-md { font-size: clamp(24px, 7vw, 30px); line-height: 1.05; }
+  .gift-copy .eyebrow { font-size: 11px; margin: 0 0 6px; }
+  .gift-copy .steps { gap: 2px; margin: 10px 0 0; font-size: 15px; }
+  .gift-copy .steps span { display: none; }
+  .gift-copy .hero-cta { margin-top: 12px; gap: 8px; flex-wrap: nowrap; }
+  .gift-copy .clay-btn { padding: 10px 14px; font-size: 14px; white-space: nowrap; }
   .hero-facts { position: static; margin-top: 26px; gap: 14px; flex-wrap: wrap; }
   .pd, .checkout { grid-template-columns: 1fr; }
   .mega { grid-template-columns: 1fr; }
