@@ -6,13 +6,16 @@ Next.js + React Three Fiber + GSAP + Supabase. Orders are sent on WhatsApp (no p
     npm install
     npm run dev        # http://localhost:3000
 
-The site works without Supabase. Orders are then saved only in the browser. To turn on Google login, cross-device tracking and the kitchen dashboard:
+The site works without Supabase. Orders are then saved only in the browser.
 
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL editor.
-2. Authentication → Providers → Google: enable it and paste your Google OAuth client id and secret.
-   Add redirect URLs `http://localhost:3000/auth/callback` and your live domain's `/auth/callback`.
-3. `cp .env.example .env.local` and fill in the URL and anon key.
-4. Sign in once with Rashi's Google account, then run the `update profiles set role='admin'` line at the bottom of the schema. `/admin` becomes the kitchen dashboard.
+Supabase project: **bake-hugs** (Mumbai). The schema in `supabase/schema.sql` is already applied to it.
+Customers sign in at `/login` with their mobile number and a 6-digit SMS code, then save their name, email and address (stored in `profiles`, used to fill checkout).
+
+1. `.env.local` holds the project URL and publishable key. Add the same two `NEXT_PUBLIC_SUPABASE_*` variables in Vercel → Project → Settings → Environment Variables, then redeploy.
+2. Supabase Dashboard → Authentication → Sign In / Providers → **Phone**: enable it and connect an SMS provider (Twilio, Twilio Verify, MessageBird, Vonage or Textlocal) with that provider's keys. Until this is done the login page says phone sign-in isn't switched on.
+   For testing without SMS costs, add a test number there, e.g. `919999999999=123456`, and remove it before launch.
+3. Authentication → URL Configuration: set Site URL to the live domain.
+4. Sign in once with Rashi's phone, then run the `update public.profiles set role = 'admin' ...` line at the bottom of the schema. `/admin` becomes the kitchen dashboard.
 
 ## Where things live
 - `src/lib/menu.ts`: every product, size and price. Edit the menu here.

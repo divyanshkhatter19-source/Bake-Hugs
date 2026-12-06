@@ -229,6 +229,26 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .foot-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
 .foot-links { display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: var(--terracotta); }
 
+/* ─── Login / account ────────────────────────────────── */
+.login-page { display: grid; place-items: center; min-height: 100svh; }
+.login-card { width: 100%; max-width: 460px; display: grid; gap: 14px; }
+.login-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 4px; }
+.login-steps li { flex: 1; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 7px 0; border-radius: 999px; background: rgba(122,62,38,.07); }
+.login-steps li.on { background: var(--terracotta); color: var(--sand-3); }
+.login-steps li.done { background: rgba(12,69,176,.12); color: var(--cobalt); }
+.login-form, .details-form { display: grid; gap: 12px; }
+.phone-input { display: flex; align-items: stretch; border-radius: 16px; background: var(--sand-3); box-shadow: inset 3px 3px 7px var(--clay-lo), inset -3px -3px 7px var(--clay-hi); }
+.phone-input .cc { display: grid; place-items: center; padding: 0 4px 0 16px; color: var(--terracotta); font-weight: 700; }
+.field .phone-input input { flex: 1; min-width: 0; background: transparent; box-shadow: none; padding-left: 8px; font-size: 18px; letter-spacing: .04em; }
+.otp-input { font: inherit; font-family: var(--f-display); font-size: 34px; letter-spacing: .5em; text-align: center; padding: 14px 0 14px .5em; border: 0; border-radius: 18px; background: var(--sand-3); color: var(--terracotta); box-shadow: inset 3px 3px 7px var(--clay-lo), inset -3px -3px 7px var(--clay-hi); width: 100%; }
+.otp-input:focus, .field input:focus, .field textarea:focus { outline: 2px solid rgba(12,69,176,.35); outline-offset: 2px; }
+.login-alt { display: flex; justify-content: space-between; }
+.login-alt .link:disabled { color: var(--muted); cursor: default; }
+.form-err { color: #a3261b; font-size: 14px; font-weight: 600; margin: 0; }
+.clay-btn:disabled { opacity: .5; cursor: not-allowed; }
+.account-grid { display: grid; grid-template-columns: minmax(0, 440px) 1fr; gap: 30px; align-items: start; }
+@media (max-width: 900px) { .account-grid { grid-template-columns: 1fr; } }
+
 /* ─── Responsive ─────────────────────────────────────── */
 @media (max-width: 900px) {
   .hide-sm { display: none; }

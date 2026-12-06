@@ -10,7 +10,7 @@ export default function Toolbar() {
   const [mounted, setMounted] = useState(false);
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
-  const { user } = useUser();
+  const { user, profile } = useUser();
   const bar = useRef<HTMLElement>(null);
   const closeT = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => setMounted(true), []);
@@ -36,7 +36,7 @@ export default function Toolbar() {
   }, []);
 
   const n = mounted ? cartCount(lines) : 0;
-  const initial = user?.user_metadata?.full_name?.[0] ?? user?.email?.[0];
+  const initial = user ? profile?.full_name?.trim()[0] : undefined;
 
   return (
     <header className="toolbar glass" ref={bar} onMouseLeave={closeSoon}>
@@ -51,7 +51,7 @@ export default function Toolbar() {
         <Link data-mag className="tb-link hide-sm" href="/track">Track order</Link>
       </nav>
       <div className="tb-right">
-        <Link data-mag href="/account" className="tb-avatar" aria-label="Account">{initial ? initial.toUpperCase() : "☺"}</Link>
+        <Link data-mag href={user ? "/account" : "/login"} className="tb-avatar" aria-label="Account">{initial ? initial.toUpperCase() : "☺"}</Link>
         <button data-mag className="clay-btn tb-cart" onClick={() => setOpen(true)}>
           Cart {n > 0 && <span className="badge">{n}</span>}
         </button>

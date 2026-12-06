@@ -1,54 +1,63 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useUser, signInWithGoogle, signOut } from "@/lib/useUser";
+import { useRouter } from "next/navigation";
+import { useUser, signOut } from "@/lib/useUser";
 import { supabase } from "@/lib/supabase";
 import { STATUS_LABEL, type Order } from "@/lib/orders";
 import { inr } from "@/lib/menu";
+import DetailsForm from "@/components/DetailsForm";
 
 export default function Account() {
-  const { user, admin, configured } = useUser();
+  const router = useRouter();
+  const { user, profile, admin, ready, refresh } = useUser();
   const [orders, setOrders] = useState<Order[]>([]);
+
+  useEffect(() => {
+    if (ready && !user) router.replace("/login?next=/account");
+  }, [ready, user, router]);
+
   useEffect(() => {
     if (!user) return;
-    supabase()?.from("orders").select("*").order("created_at", { ascending: false }).then(({ data }) => setOrders((data as Order[]) ?? []));
+    supabase()?.from("orders").select("*").eq("user_id", user.id).order("created_at", { ascending: false })
+      .then(({ data }) => setOrders((data as Order[]) ?? []));
   }, [user]);
 
-  if (!user) return (
-    <main className="page">
-      <div className="glass panel" style={{ maxWidth: 480, margin: "0 auto", textAlign: "center", display: "grid", gap: 14 }}>
-        <p className="hand eyebrow-hand">welcome back</p>
-        <h1 className="display-md">Sign in</h1>
-        <p className="muted">Save your address, see past orders and reorder in one tap.</p>
-        <button className="clay-btn primary" onClick={() => signInWithGoogle()}>Continue with Google</button>
-        {!configured && <p className="fine">Demo mode: sign-in starts working once Supabase keys are added.</p>}
-        <p className="fine">You can also order without an account.</p>
-      </div>
-    </main>
-  );
+  if (!ready || !user) return <main className="page"><p className="muted">Loading…</p></main>;
 
   return (
     <main className="page">
       <div className="page-head">
         <p className="hand eyebrow-hand">hello</p>
-        <h1 className="display-md">{user.user_metadata?.full_name ?? user.email}</h1>
+        <h1 className="display-md">{profile?.full_name || "Your account"}</h1>
+        <p className="muted">{profile?.phone}</p>
         <div className="hero-cta">
           {admin && <Link className="clay-btn primary" href="/admin">Kitchen dashboard</Link>}
-          <button className="clay-btn" onClick={() => signOut()}>Sign out</button>
+          <button className="clay-btn" onClick={async () => { await signOut(); router.replace("/"); }}>Sign out</button>
         </div>
       </div>
-      <p className="eyebrow">Your orders</p>
-      {orders.length === 0 ? <p className="muted">No orders yet.</p> : (
-        <div className="grid">
-          {orders.map((o) => (
-            <Link key={o.code} href={`/orders/${o.code}`} className="glass panel">
-              <strong>{o.code}</strong>
-              <p className="muted">{new Date(o.created_at).toLocaleDateString("en-IN")} · {inr(o.total)}</p>
-              <p className="link">{STATUS_LABEL[o.status]} →</p>
-            </Link>
-          ))}
-        </div>
-      )}
+
+      <div className="account-grid">
+        <section className="glass panel">
+          <p className="eyebrow">Your details</p>
+          {profile ? <DetailsForm key={profile.id} profile={profile} onSaved={refresh} /> : <p className="muted">Loading…</p>}
+        </section>
+
+        <section>
+          <p className="eyebrow">Your orders</p>
+          {orders.length === 0 ? <p className="muted">No orders yet. <Link className="link" href="/shop">Fill a box →</Link></p> : (
+            <div className="grid">
+              {orders.map((o) => (
+                <Link key={o.code} href={`/orders/${o.code}`} className="glass panel">
+                  <strong>{o.code}</strong>
+                  <p className="muted">{new Date(o.created_at).toLocaleDateString("en-IN")} · {inr(o.total)}</p>
+                  <p className="link">{STATUS_LABEL[o.status]} →</p>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

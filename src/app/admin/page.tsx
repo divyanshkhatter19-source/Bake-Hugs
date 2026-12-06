@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useUser, signInWithGoogle } from "@/lib/useUser";
+import { useUser } from "@/lib/useUser";
 import { supabase } from "@/lib/supabase";
 import { STATUSES, STATUS_LABEL, type Order, type Status } from "@/lib/orders";
 import { inr } from "@/lib/menu";
@@ -23,7 +23,7 @@ export default function Admin() {
     return () => { supabase()!.removeChannel(ch); };
   }, [admin, load]);
 
-  if (!user) return <main className="page"><h1 className="display-md">Kitchen</h1><button className="clay-btn primary" onClick={() => signInWithGoogle("/admin")}>Sign in with Google</button></main>;
+  if (!user) return <main className="page"><h1 className="display-md">Kitchen</h1><Link className="clay-btn primary" href="/login?next=/admin">Sign in with your phone</Link></main>;
   if (!admin) return <main className="page"><h1 className="display-md">Kitchen</h1><p className="muted">This account isn't an admin. See supabase/schema.sql (last line) to grant access.</p><Link className="link" href="/">Home</Link></main>;
 
   const setStatus = async (code: string, s: Status) => { await supabase()!.rpc("set_order_status", { p_code: code, p_status: s }); load(); };
