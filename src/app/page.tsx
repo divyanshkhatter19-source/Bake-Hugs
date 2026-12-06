@@ -12,7 +12,7 @@ export default function Home() {
       <HomeStage />
 
       <section id="hero" data-stage={idx("hero")} className="stage hero">
-        <div className="hero-copy" data-reveal>
+        <div className="hero-copy" data-reveal data-zone>
           <p className="hand eyebrow-hand">baked with love, in Jaipur</p>
           <h1 className="display">Baked<br />with love</h1>
           <p className="lede">Cookies, brownies, millet breads and energy balls. No refined flour, no refined sugar, no egg.</p>
@@ -39,7 +39,7 @@ export default function Home() {
         const side = stages[idx(p.slug)].side > 0 ? "left" : "right"; // copy opposite the object
         return (
           <section key={p.slug} id={p.slug} data-stage={idx(p.slug)} className={`stage product-stage copy-${side}`}>
-            <div className="stage-copy" data-reveal>
+            <div className="stage-copy" data-reveal data-zone>
               {first && <p className="chapter hand">{cat.name}</p>}
               <p className="eyebrow">{cat.name} · {String(i + 1).padStart(2, "0")}/{products.length}</p>
               <h2 className="display-md">{p.name}</h2>
@@ -53,7 +53,7 @@ export default function Home() {
       })}
 
       <section id="gift" data-stage={idx("gift")} className="stage gift">
-        <div className="gift-copy glass" data-reveal>
+        <div className="gift-copy glass" data-reveal data-zone>
           <p className="eyebrow">How ordering works</p>
           <h2 className="display-md">Pack a box, send it on WhatsApp</h2>
           <ol className="steps">

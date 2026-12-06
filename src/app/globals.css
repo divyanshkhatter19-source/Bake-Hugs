@@ -238,9 +238,22 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
   .rail-list button { white-space: nowrap; }
   .rail-panel { width: auto; border-left: 0; border-top: 1px solid rgba(122,62,38,.15); padding: 10px 4px 4px; max-height: 45vh; overflow: auto; }
   .hero-copy { padding-left: 0; margin-top: 34vh; }
-  .stage { align-items: flex-end; padding-bottom: 120px; }
-  .product-stage.copy-left, .product-stage.copy-right { justify-content: center; padding-left: var(--gutter); }
-  .stage-copy { max-width: 100%; background: rgba(244,231,216,.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 26px; padding: 18px; }
+  .stage { align-items: flex-end; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .product-stage.copy-left, .product-stage.copy-right { justify-content: center; padding-left: var(--gutter); padding-right: var(--gutter); }
+  /* compact, bottom-pinned card: the 3D model owns the space above it */
+  .product-stage .stage-copy { width: 100%; max-width: 100%; gap: 6px; background: rgba(244,231,216,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 24px; padding: 14px 16px; }
+  .product-stage .chapter { font-size: 30px; margin-bottom: -2px; }
+  .product-stage .eyebrow { font-size: 11px; }
+  .product-stage .display-md { font-size: clamp(26px, 7.6vw, 34px); line-height: 1; }
+  .product-stage .lede { font-size: 15px; line-height: 1.35; }
+  .product-stage .fine { font-size: 12px; margin: 0; }
+  .product-stage .stage-buy { padding: 8px; margin: 2px 0; border-radius: 18px; }
+  .product-stage .atc { gap: 8px; }
+  .product-stage .seg button { padding: 6px 11px; font-size: 13px; }
+  .product-stage .qty button { width: 28px; height: 28px; }
+  .product-stage .clay-btn { padding: 10px 18px; font-size: 14px; }
+  .product-stage .link { font-size: 14px; }
+  .product-stage p { margin: 0; }
   .hero-facts { position: static; margin-top: 26px; gap: 14px; flex-wrap: wrap; }
   .pd, .checkout { grid-template-columns: 1fr; }
   .mega { grid-template-columns: 1fr; }

@@ -27,15 +27,20 @@ function sample(geo: THREE.BufferGeometry, n: number): Cloud {
 // "Ingredients" cloud: wheat, oats, dates and jaggery floating loose
 function scatterCloud(n: number): Cloud {
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), nrm = new Float32Array(n * 3);
-  const pal = ["#e8cf98", "#c98a4b", "#6b3a1f", "#b07a3a", "#f2e3c4", "#7a3e26"].map((h) => new THREE.Color(h));
+  // warm, light ingredient palette: oats, wheat, jaggery, dates, cream
+  const pal = ["#e8cf98", "#f2e3c4", "#d9a865", "#c98a4b", "#b07a3a", "#7a3e26", "#f6efe0"].map((h) => new THREE.Color(h));
   let s = 12345;
   const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   for (let i = 0; i < n; i++) {
-    const a = r() * Math.PI * 2, b = Math.acos(2 * r() - 1), d = 1.2 + Math.pow(r(), 0.6) * 2.4;
-    pos.set([Math.sin(b) * Math.cos(a) * d * 1.5, Math.cos(b) * d * 0.7, Math.sin(b) * Math.sin(a) * d], i * 3);
+    const a = r() * Math.PI * 2;
+    // two soft bands so it reads as an orbit, thicker at the back
+    const band = r() < 0.7 ? 3.1 : 4.0;
+    const rad = band + (r() - 0.5) * 0.7 + Math.sin(a * 3) * 0.15;
+    const y = (r() - 0.5) * 0.35 + Math.sin(a * 2 + band) * 0.25;
+    pos.set([Math.cos(a) * rad * 1.25, y, Math.sin(a) * rad], i * 3);
     const c = pal[Math.floor(r() * pal.length)];
     col.set([c.r, c.g, c.b], i * 3);
-    nrm.set([0, 0, 1], i * 3);
+    nrm.set([0, 1, 0], i * 3);
   }
   return { pos, col, nrm };
 }
@@ -94,6 +99,27 @@ function shadowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+const TOOLBAR_PX = 84; // bottom edge of the floating toolbar on phones
+const HALF_FOV = Math.tan(THREE.MathUtils.degToRad(19)); // camera fov 38
+
+/** World-space y and scale that fit the model above stage `n`'s copy card. */
+function phoneZone(n: number, camZ: number, vh: number, baseScale: number) {
+  const visHalf = camZ * HALF_FOV;
+  const pxToWorld = (2 * visHalf) / vh;
+  let bottom = vh * 0.5; // default: top half of the screen
+  const sec = document.querySelector<HTMLElement>(`[data-stage="${n}"]`);
+  const card = sec?.querySelector<HTMLElement>("[data-zone]");
+  if (sec && card) {
+    // card offset inside its (screen-tall) section = where it sits when the stage is at rest
+    bottom = card.getBoundingClientRect().top - sec.getBoundingClientRect().top - 10;
+  }
+  bottom = Math.max(bottom, TOOLBAR_PX + vh * 0.2);
+  const center = (TOOLBAR_PX + bottom) / 2;
+  const avail = (bottom - TOOLBAR_PX) * pxToWorld;
+  // model radius is about 1.25·k; leave some air above and below
+  return { y: visHalf - center * pxToWorld, k: Math.min(baseScale, avail / 2 / 1.2) };
+}
+
 const smooth = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
 
 function Morph({ count }: { count: number }) {
@@ -103,6 +129,7 @@ function Morph({ count }: { count: number }) {
   const seg = useRef(-1);
   const shown = useRef(-1);
   const { camera, size } = useThree();
+  const baseScale = size.width < 700 ? 0.62 : size.width < 900 ? 0.75 : 1;
 
   // one solid geometry per stage (scatter stage has none)
   const solids = useMemo(
@@ -175,21 +202,36 @@ function Morph({ count }: { count: number }) {
 
     // move + rotate through the page
     const narrow = size.width < 900;
-    const sideA = narrow ? 0 : stages[i].side, sideB = narrow ? 0 : stages[i + 1].side;
+    const A = stages[i], B = stages[i + 1];
+    const sideA = narrow ? 0 : A.side, sideB = narrow ? 0 : B.side;
     const ease = t * t * (3 - 2 * t);
-    const x = THREE.MathUtils.lerp(sideA, sideB, ease), y = narrow ? 0.85 : 0;
+    const x = THREE.MathUtils.lerp(sideA, sideB, ease);
+    let y: number, k: number;
+    if (narrow) {
+      // Phones: park the model in the free band between the toolbar and the
+      // copy card of each stage, sized to fit it, so the card never covers it.
+      const za = phoneZone(i, camera.position.z, size.height, baseScale);
+      const zb = phoneZone(i + 1, camera.position.z, size.height, baseScale);
+      y = THREE.MathUtils.lerp(za.y, zb.y, ease);
+      k = THREE.MathUtils.lerp(za.k, zb.k, ease);
+    } else {
+      y = THREE.MathUtils.lerp(A.lift ?? 0, B.lift ?? 0, ease);
+      k = THREE.MathUtils.lerp(A.size ?? 1, B.size ?? 1, ease) * baseScale;
+    }
+    group.current.scale.setScalar(k);
     group.current.position.set(x, y + Math.sin(state.clock.elapsedTime * 0.8) * 0.05, 0);
     group.current.rotation.y = cur * Math.PI * 0.9 + state.clock.elapsedTime * 0.18;
     group.current.rotation.x = 0.55 + Math.sin(cur * 1.3) * 0.15;
     group.current.rotation.z = Math.sin(cur * 0.7) * 0.12;
-    shadow.current.position.set(x, y - 1.35, 0);
-    shadowMat.opacity = 0.35 + solidAmt * 0.65;
+    shadow.current.position.set(x, y - 1.35 * k, 0);
+    shadow.current.scale.set(3.6 * k, 2.2 * k, 1);
+    shadowMat.opacity = geo ? 0.35 + solidAmt * 0.65 : 0;
     camera.position.z = 6.2 + Math.sin(cur * 0.5) * 0.4;
     camera.position.y = Math.cos(cur * 0.4) * 0.3;
     camera.lookAt(0, 0, 0);
   });
 
-  const s = size.width < 700 ? 0.62 : size.width < 900 ? 0.75 : 1;
+  const s = baseScale;
   return (
     <>
       <Studio />
@@ -199,7 +241,7 @@ function Morph({ count }: { count: number }) {
       <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} scale={[3.6 * s, 2.2 * s, 1]} material={shadowMat}>
         <planeGeometry />
       </mesh>
-      <group ref={group} scale={s}>
+      <group ref={group}>
         <mesh ref={solid} material={solidMat} />
         <points geometry={geometry} material={material} />
       </group>
