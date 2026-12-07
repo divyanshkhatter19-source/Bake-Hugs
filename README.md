@@ -24,3 +24,6 @@ Customers sign in at `/login` with Google, then save their mobile number and add
 - `src/three/shapes.ts`: procedural 3D models built in code (no Blender needed).
 - `src/three/MorphScene.tsx`: particle morph shader driven by scroll.
 - `src/three/stages.ts`: order of the scroll story.
+
+## License
+Code: [MIT](LICENSE). Product photos, menu and the Bake Hugs name belong to Bake Hugs and are not covered by the license.
