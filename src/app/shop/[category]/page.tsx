@@ -1,9 +1,16 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductTile from "@/components/ProductTile";
 import { categories, byCategory, type CategorySlug } from "@/lib/menu";
 
 export function generateStaticParams() { return categories.map((c) => ({ category: c.slug })); }
+
+export async function generateMetadata({ params }: { params: Promise<{ category: string }> }): Promise<Metadata> {
+  const { category } = await params;
+  const cat = categories.find((c) => c.slug === category);
+  return cat ? { title: cat.name, description: cat.tagline, alternates: { canonical: `/shop/${cat.slug}` } } : {};
+}
 
 export default async function Category({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;

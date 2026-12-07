@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useUser, signOut } from "@/lib/useUser";
-import { supabase } from "@/lib/supabase";
+import { useUser, signOut } from "@/lib/auth";
+import { supabase } from "@/lib/supabase/client";
 import { STATUS_LABEL, type Order } from "@/lib/orders";
 import { inr } from "@/lib/menu";
 import DetailsForm from "@/components/DetailsForm";

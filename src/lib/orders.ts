@@ -1,5 +1,4 @@
-"use client";
-import { supabase } from "./supabase";
+import { supabase } from "./supabase/client";
 import { brand, inr } from "./menu";
 import type { CartLine } from "@/store/cart";
 
@@ -28,37 +27,57 @@ export type Order = {
   events?: { status: Status; at: string }[];
 };
 
+// ─── Orders remembered on this device (so guests can find them again) ────
 const LOCAL_KEY = "bh_orders";
 const readLocal = (): Order[] => {
   try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch { return []; }
 };
-const writeLocal = (o: Order[]) => { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(o)); } catch {} };
+const remember = (o: Order) => {
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify([o, ...readLocal().filter((x) => x.code !== o.code)].slice(0, 30))); } catch {}
+};
+export const myLocalOrders = () => readLocal();
 
-export const newCode = () => "BH-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+/**
+ * Places an order. The database re-prices every line from its own price list and
+ * issues the order code, so totals can't be edited in the browser.
+ * If Supabase can't be reached, the order still goes out on WhatsApp with a local code.
+ */
+export async function placeOrder(input: { items: CartLine[]; customer: Customer; region: string }): Promise<{ order: Order | null; error: string | null }> {
+  const now = new Date().toISOString();
+  const { data, error } = await supabase().rpc("place_order", {
+    p_items: input.items.map(({ slug, variant, qty, name }) => ({ slug, variant, qty, name })),
+    p_customer: input.customer,
+    p_region: input.region,
+  });
 
-export async function createOrder(o: Order): Promise<Order> {
-  const sb = supabase();
-  if (sb) {
-    const { data: u } = await sb.auth.getUser();
-    const { error } = await sb.rpc("place_order", {
-      p_code: o.code, p_total: o.total, p_items: o.items, p_customer: o.customer, p_region: o.region, p_user: u.user?.id ?? null,
-    });
-    if (error) console.error(error);
+  if (error) {
+    // 22023 = our own validation message (e.g. an item left the menu): show it, don't send.
+    if (error.code === "22023") return { order: null, error: error.message };
+    console.error("place_order failed, falling back to a local order", error);
+    const fallback: Order = {
+      code: "BH-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
+      status: "requested", paid: false, total: input.items.reduce((s, l) => s + l.price * l.qty, 0),
+      items: input.items, customer: input.customer, region: input.region, created_at: now,
+      events: [{ status: "requested", at: now }],
+    };
+    remember(fallback);
+    return { order: fallback, error: null };
   }
-  writeLocal([o, ...readLocal().filter((x) => x.code !== o.code)]);
-  return o;
+
+  const r = data as { code: string; total: number; items: CartLine[] };
+  const order: Order = {
+    code: r.code, status: "requested", paid: false, total: r.total, items: r.items,
+    customer: input.customer, region: input.region, created_at: now, events: [{ status: "requested", at: now }],
+  };
+  remember(order);
+  return { order, error: null };
 }
 
 export async function getOrder(code: string): Promise<Order | null> {
-  const sb = supabase();
-  if (sb) {
-    const { data } = await sb.rpc("track_order", { p_code: code });
-    if (data) return data as Order;
-  }
+  const { data } = await supabase().rpc("track_order", { p_code: code });
+  if (data) return data as Order;
   return readLocal().find((o) => o.code === code) ?? null;
 }
-
-export function myLocalOrders() { return readLocal(); }
 
 export function whatsappLink(o: Order) {
   const lines = [

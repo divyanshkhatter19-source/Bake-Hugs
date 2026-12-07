@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { saveProfile, toIndianE164, type Profile, type ProfileInput } from "@/lib/useUser";
+import { saveProfile, type Profile, type ProfileInput } from "@/lib/auth";
+import { toIndianE164, isEmail, isPin, digits } from "@/lib/validate";
 
 /** Name, email and delivery address, saved to the signed-in user's profile. */
 export default function DetailsForm({ profile, cta = "Save details", onSaved }: { profile: Profile; cta?: string; onSaved?: () => void }) {
@@ -16,8 +17,8 @@ export default function DetailsForm({ profile, cta = "Save details", onSaved }: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const set = (k: keyof ProfileInput) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
 
-  const emailOk = !f.email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim());
-  const pinOk = !f.pin || /^[1-8]\d{5}$/.test(f.pin);
+  const emailOk = !f.email.trim() || isEmail(f.email);
+  const pinOk = !f.pin || isPin(f.pin);
   const phoneOk = !!toIndianE164(f.phone);
   const valid = f.full_name.trim().length >= 2 && phoneOk && emailOk && pinOk;
 
@@ -50,7 +51,7 @@ export default function DetailsForm({ profile, cta = "Save details", onSaved }: 
       <div className="row2">
         <label className="field">City<input value={f.city} onChange={set("city")} autoComplete="address-level2" placeholder="Jaipur" /></label>
         <label className="field">PIN code
-          <input value={f.pin} onChange={(e) => setF({ ...f, pin: e.target.value.replace(/\D/g, "").slice(0, 6) })} inputMode="numeric" autoComplete="postal-code" placeholder="302001" />
+          <input value={f.pin} onChange={(e) => setF({ ...f, pin: digits(e.target.value, 6) })} inputMode="numeric" autoComplete="postal-code" placeholder="302001" />
         </label>
       </div>
       {!pinOk && <p className="form-err">Enter a 6-digit PIN code.</p>}

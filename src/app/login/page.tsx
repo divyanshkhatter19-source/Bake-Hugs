@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useUser, signInWithGoogle } from "@/lib/useUser";
+import { useUser, signInWithGoogle } from "@/lib/auth";
 import DetailsForm from "@/components/DetailsForm";
 
 export default function LoginPage() {

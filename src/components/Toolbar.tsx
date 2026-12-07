@@ -3,17 +3,16 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { categories } from "@/lib/menu";
 import { useCart, cartCount } from "@/store/cart";
-import { useUser } from "@/lib/useUser";
+import { useUser } from "@/lib/auth";
+import { useHydrated } from "@/lib/useHydrated";
 
 export default function Toolbar() {
   const [menu, setMenu] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const lines = useCart((s) => s.lines);
   const setOpen = useCart((s) => s.setOpen);
   const { user, profile, admin } = useUser();
   const bar = useRef<HTMLElement>(null);
   const closeT = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => setMounted(true), []);
   // open instantly, close after a short grace period so crossing the gap doesn't dismiss it
   const openMenu = () => { if (closeT.current) clearTimeout(closeT.current); setMenu(true); };
   const closeSoon = () => { if (closeT.current) clearTimeout(closeT.current); closeT.current = setTimeout(() => setMenu(false), 280); };
@@ -35,7 +34,8 @@ export default function Toolbar() {
     return () => items.forEach((el) => { el.removeEventListener("pointermove", on); el.removeEventListener("pointerleave", off); });
   }, []);
 
-  const n = mounted ? cartCount(lines) : 0;
+  const hydrated = useHydrated();
+  const n = hydrated ? cartCount(lines) : 0;
   const initial = user ? profile?.full_name?.trim()[0] : undefined;
 
   return (
@@ -53,7 +53,7 @@ export default function Toolbar() {
       <div className="tb-right">
         <Link data-mag href={admin ? "/admin" : user ? "/account" : "/login"} className="tb-avatar" aria-label="Account">{initial ? initial.toUpperCase() : "☺"}</Link>
         <button data-mag className="clay-btn tb-cart" onClick={() => setOpen(true)}>
-          Cart {n > 0 && <span className="badge">{n}</span>}
+          Cart {n > 0 && <span className="badge" aria-label={`${n} items`}>{n}</span>}
         </button>
       </div>
       {menu && (

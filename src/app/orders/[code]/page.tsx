@@ -11,10 +11,11 @@ export default function OrderPage({ params }: { params: Promise<{ code: string }
 
   useEffect(() => {
     let alive = true;
-    const load = () => getOrder(code).then((x) => alive && setO(x));
+    const load = () => { if (!document.hidden) getOrder(code).then((x) => alive && setO(x)); };
     load();
-    const t = setInterval(load, 15000); // live-ish refresh
-    return () => { alive = false; clearInterval(t); };
+    const t = setInterval(load, 15000); // live-ish refresh, skipped while the tab is in the background
+    document.addEventListener("visibilitychange", load);
+    return () => { alive = false; clearInterval(t); document.removeEventListener("visibilitychange", load); };
   }, [code]);
 
   if (o === undefined) return <main className="page"><p className="muted">Looking up {code}…</p></main>;

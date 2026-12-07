@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import { SUPABASE_URL, SUPABASE_KEY } from "@/lib/supabaseConfig";
+import { supabaseForRoute } from "@/lib/supabase/server";
 
 /** Google sends people back here; swap the one-time code for a session, then let /login route them. */
 export async function GET(req: NextRequest) {
@@ -17,13 +16,7 @@ export async function GET(req: NextRequest) {
   }
 
   const res = NextResponse.redirect(back);
-  const sb = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
-    cookies: {
-      getAll: () => req.cookies.getAll(),
-      setAll: (list) => list.forEach(({ name, value, options }) => res.cookies.set(name, value, options)),
-    },
-  });
-  const { error } = await sb.auth.exchangeCodeForSession(code);
+  const { error } = await supabaseForRoute(req, res).auth.exchangeCodeForSession(code);
   if (error) {
     back.searchParams.set("error", "Couldn't finish signing in. Please try again.");
     return NextResponse.redirect(back);

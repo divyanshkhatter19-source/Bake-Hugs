@@ -2,7 +2,7 @@ import Link from "next/link";
 import ProductTile from "@/components/ProductTile";
 import { products, categories } from "@/lib/menu";
 
-export const metadata = { title: "Shop | Bake Hugs" };
+export const metadata = { title: "Shop", description: "The full Bake Hugs menu: cookies, gluten-free, brownies, millet breads, energy balls and granola." };
 
 export default function Shop() {
   return (
