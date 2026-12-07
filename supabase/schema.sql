@@ -1,6 +1,6 @@
 -- Bake Hugs database. Applied to the Supabase project "bake-hugs".
 -- Re-runnable: safe to paste into Dashboard → SQL → New query.
--- Sign-in is by phone OTP (Authentication → Sign In / Providers → Phone + an SMS provider).
+-- Sign-in is with Google (Authentication → Sign In / Providers → Google).
 
 -- ─── Tables ────────────────────────────────────────────────────────────
 create table if not exists public.profiles (
@@ -144,30 +144,42 @@ do $$ begin
 end $$;
 
 
--- ─── Admins by phone ───────────────────────────────────────────────────
--- Numbers listed here get role 'admin' when they first sign in. Not readable through the API.
-create table if not exists public.admin_phones (
-  phone text primary key check (phone ~ '^\+\d{8,15}$'),
+-- ─── Admins by Google email ───────────────────────────────────────────
+-- Emails listed here get role 'admin' when they sign in with Google. Not readable through the API.
+create table if not exists public.admin_emails (
+  email text primary key check (email = lower(email) and email like '%@%'),
   note text
 );
-alter table public.admin_phones enable row level security;
-revoke all on public.admin_phones from anon, authenticated;
-insert into public.admin_phones (phone, note) values ('+919460974055', 'Rashi Khattar (Bake Hugs)')
-on conflict (phone) do nothing;
+alter table public.admin_emails enable row level security;
+revoke all on public.admin_emails from anon, authenticated;
 
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare p text := case when new.phone is not null and new.phone <> '' then '+' || ltrim(new.phone, '+') end;
+declare e text := lower(nullif(new.email, ''));
 begin
-  insert into public.profiles (id, full_name, phone, email, role)
-  values (new.id, new.raw_user_meta_data->>'full_name', p, nullif(new.email, ''),
-          case when exists (select 1 from public.admin_phones a where a.phone = p) then 'admin' else 'customer' end)
+  insert into public.profiles (id, full_name, email, role)
+  values (new.id,
+          coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name'),
+          e,
+          case when exists (select 1 from public.admin_emails a where a.email = e) then 'admin' else 'customer' end)
   on conflict (id) do nothing;
   return new;
 end $$;
 revoke execute on function public.handle_new_user() from anon, authenticated, public;
 
-update public.profiles pr set role = 'admin'
-from public.admin_phones a where a.phone = pr.phone and pr.role <> 'admin';
+-- Adding an email later promotes that account straight away if it already signed in.
+create or replace function public.promote_admin_email() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles p set role = 'admin'
+  from auth.users u where u.id = p.id and lower(u.email) = new.email;
+  return new;
+end $$;
+revoke execute on function public.promote_admin_email() from anon, authenticated, public;
+drop trigger if exists admin_emails_promote on public.admin_emails;
+create trigger admin_emails_promote after insert on public.admin_emails
+  for each row execute function public.promote_admin_email();
 
--- To add another admin: insert into public.admin_phones (phone) values ('+91XXXXXXXXXX');
+drop table if exists public.admin_phones;
+
+-- To make someone an admin: insert into public.admin_emails (email) values ('name@gmail.com');

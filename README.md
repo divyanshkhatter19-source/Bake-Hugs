@@ -9,13 +9,14 @@ Next.js + React Three Fiber + GSAP + Supabase. Orders are sent on WhatsApp (no p
 The site works without Supabase. Orders are then saved only in the browser.
 
 Supabase project: **bake-hugs** (Mumbai). The schema in `supabase/schema.sql` is already applied to it.
-Customers sign in at `/login` with their mobile number and a 6-digit SMS code, then save their name, email and address (stored in `profiles`, used to fill checkout).
+Customers sign in at `/login` with Google, then save their mobile number and address once (stored in `profiles`, used to fill checkout).
 
-1. The project URL and publishable key are built in (`src/lib/supabase.ts`); `NEXT_PUBLIC_SUPABASE_*` env vars override them.
-2. Supabase Dashboard → Authentication → Sign In / Providers → **Phone**: enable it and connect an SMS provider (Twilio, Twilio Verify, MessageBird, Vonage or Textlocal) with that provider's keys. Until this is done the login page says phone sign-in isn't switched on.
-   For testing without SMS costs, add a test number there, e.g. `919999999999=123456`, and remove it before launch.
-3. Authentication → URL Configuration: set Site URL to the live domain.
-4. Admins: numbers in the `admin_phones` table (Rashi's +91 94609 74055 is already there) become admins when they sign in and land on `/admin`, the kitchen: pending and past orders, status, paid, customer contact. Add another with `insert into public.admin_phones (phone) values ('+91XXXXXXXXXX');`.
+1. The project URL and publishable key are built in (`src/lib/supabaseConfig.ts`); `NEXT_PUBLIC_SUPABASE_*` env vars override them.
+2. Google Cloud Console → APIs & Services → Credentials → Create OAuth client ID (Web application).
+   Authorised redirect URI: `https://kezgwheefzohefjipfhl.supabase.co/auth/v1/callback`.
+3. Supabase → Authentication → Sign In / Providers → **Google**: enable, paste the client ID and secret, save.
+4. Supabase → Authentication → URL Configuration: Site URL = the live domain; Redirect URLs = `https://<live-domain>/**` and `http://localhost:3000/**`.
+5. Admins: run `insert into public.admin_emails (email) values ('rashi@gmail.com');` (lower case) in the SQL editor. That Google account lands on `/admin`, the kitchen, and is promoted even if it already signed in.
 
 ## Where things live
 - `src/lib/menu.ts`: every product, size and price. Edit the menu here.

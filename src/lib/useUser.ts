@@ -13,7 +13,7 @@ export type Profile = {
   pin: string | null;
   role: "customer" | "admin";
 };
-export type ProfileInput = Pick<Profile, "full_name" | "email" | "address" | "city" | "pin">;
+export type ProfileInput = Pick<Profile, "full_name" | "phone" | "email" | "address" | "city" | "pin">;
 
 const NOT_SET_UP = "Login isn't connected yet. Add the Supabase keys to .env.local (see README).";
 
@@ -53,24 +53,34 @@ export function useUser() {
   };
 }
 
-/** 10-digit Indian mobile (with or without +91 / 0) → E.164, or null. */
+/** 10-digit Indian mobile (with or without +91 / 0) → "+91XXXXXXXXXX", or null. */
 export function toIndianE164(raw: string) {
   const d = raw.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
   return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : null;
 }
 
-export async function sendOtp(phone: string) {
+/** Sends the visitor to Google; they come back through /auth/callback. */
+export async function signInWithGoogle(next?: string | null) {
   const sb = supabase();
   if (!sb) return { error: NOT_SET_UP };
-  const { error } = await sb.auth.signInWithOtp({ phone, options: { channel: "sms" } });
-  return { error: error ? friendly(error.message) : null };
-}
-
-export async function verifyOtp(phone: string, token: string) {
-  const sb = supabase();
-  if (!sb) return { error: NOT_SET_UP, user: null };
-  const { data, error } = await sb.auth.verifyOtp({ phone, token, type: "sms" });
-  return { error: error ? friendly(error.message) : null, user: data.user };
+  const cb = new URL("/auth/callback", location.origin);
+  if (next) cb.searchParams.set("next", next);
+  const { data, error } = await sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: cb.toString(), queryParams: { prompt: "select_account" }, skipBrowserRedirect: true },
+  });
+  if (error || !data.url) return { error: friendly(error?.message ?? "Couldn't start Google sign-in.") };
+  // If Google isn't switched on, Supabase answers with an error instead of a redirect:
+  // show that here rather than sending the visitor to a raw error page.
+  try {
+    const res = await fetch(data.url, { redirect: "manual" });
+    if (res.type !== "opaqueredirect" && !(res.status >= 300 && res.status < 400)) {
+      const body = await res.json().catch(() => ({}));
+      return { error: friendly(body.msg || body.error_description || `Sign-in failed (${res.status}).`) };
+    }
+  } catch { /* network hiccup: let the redirect try anyway */ }
+  location.assign(data.url);
+  return { error: null };
 }
 
 export async function saveProfile(id: string, p: ProfileInput) {
@@ -79,7 +89,7 @@ export async function saveProfile(id: string, p: ProfileInput) {
   const clean = (v: string | null) => (v && v.trim() ? v.trim() : null);
   const { error } = await sb
     .from("profiles")
-    .update({ full_name: clean(p.full_name), email: clean(p.email), address: clean(p.address), city: clean(p.city), pin: clean(p.pin) })
+    .update({ full_name: clean(p.full_name), phone: p.phone ? toIndianE164(p.phone) ?? clean(p.phone) : null, email: clean(p.email), address: clean(p.address), city: clean(p.city), pin: clean(p.pin) })
     .eq("id", id);
   return { error: error?.message ?? null };
 }
@@ -88,9 +98,7 @@ export async function signOut() { await supabase()?.auth.signOut(); }
 
 function friendly(msg: string) {
   const m = msg.toLowerCase();
-  if (m.includes("expired") || m.includes("invalid")) return "That code didn't work. Check it, or send a new one.";
-  if (m.includes("rate") || m.includes("seconds")) return "Please wait a few seconds before asking for another code.";
-  if (m.includes("provider") || m.includes("sms") || m.includes("phone") && m.includes("disabled"))
-    return "Phone sign-in isn't switched on yet. Please order on WhatsApp for now.";
+  if (m.includes("provider is not enabled") || m.includes("unsupported provider"))
+    return "Google sign-in isn't switched on yet. Please order on WhatsApp for now.";
   return msg;
 }

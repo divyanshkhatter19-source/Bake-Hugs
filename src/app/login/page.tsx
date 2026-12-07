@@ -1,12 +1,9 @@
 "use client";
 import Link from "next/link";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useUser, sendOtp, verifyOtp, toIndianE164 } from "@/lib/useUser";
+import { useUser, signInWithGoogle } from "@/lib/useUser";
 import DetailsForm from "@/components/DetailsForm";
-
-type Step = "phone" | "code" | "details";
-const RESEND_S = 60;
 
 export default function LoginPage() {
   return (
@@ -21,115 +18,65 @@ function Login() {
   const params = useSearchParams();
   const asked = params.get("next");
   const next = safeNext(asked);
-  const { user, profile, ready, configured, refresh } = useUser();
-
-  const [step, setStep] = useState<Step>("phone");
-  const [raw, setRaw] = useState("");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
+  const { user, profile, ready, refresh } = useUser();
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const [wait, setWait] = useState(0);
-  const codeRef = useRef<HTMLInputElement>(null);
+  const [err, setErr] = useState<string | null>(params.get("error"));
 
-  // Already signed in: go on, or finish the details step first.
+  const needsDetails = !!profile && (!profile.full_name || !profile.phone);
+  const dest = profile?.role === "admin" && !asked ? "/admin" : next;
+
+  // Back from Google: finish details once, then go on (admins land in the kitchen).
   useEffect(() => {
-    if (!ready || !user) return;
-    if (profile && !profile.full_name) setStep("details");
-    else if (profile) router.replace(profile.role === "admin" && !asked ? "/admin" : next);
-  }, [ready, user, profile, next, asked, router]);
+    if (ready && user && profile && !needsDetails) router.replace(dest);
+  }, [ready, user, profile, needsDetails, dest, router]);
 
-  useEffect(() => {
-    if (wait <= 0) return;
-    const t = setTimeout(() => setWait(wait - 1), 1000);
-    return () => clearTimeout(t);
-  }, [wait]);
-
-  const e164 = toIndianE164(raw);
-
-  const request = async (e?: React.FormEvent) => {
-    e?.preventDefault();
-    const p = step === "phone" ? e164 : phone;
-    if (!p) return;
+  const google = async () => {
     setBusy(true); setErr(null);
-    const { error } = await sendOtp(p);
-    setBusy(false);
-    if (error) return setErr(error);
-    setPhone(p); setStep("code"); setCode(""); setWait(RESEND_S);
-    setTimeout(() => codeRef.current?.focus(), 50);
+    const { error } = await signInWithGoogle(asked);
+    if (error) { setErr(error); setBusy(false); }
   };
 
-  const confirm = async (token: string) => {
-    if (token.length !== 6 || busy) return;
-    setBusy(true); setErr(null);
-    const { error } = await verifyOtp(phone, token);
-    setBusy(false);
-    if (error) { setErr(error); setCode(""); return; }
-    // onAuthStateChange loads the profile; the effect above routes from there.
-  };
+  const details = !!user && needsDetails;
 
   return (
     <main className="page login-page">
       <div className="glass panel login-card">
-        <p className="hand eyebrow-hand">{step === "details" ? "almost there" : "welcome"}</p>
-        <h1 className="display-md">{step === "details" ? "Tell us about you" : "Sign in"}</h1>
-        <ol className="login-steps" aria-label="Progress">
-          {(["phone", "code", "details"] as Step[]).map((s, i) => (
-            <li key={s} className={s === step ? "on" : ["phone", "code", "details"].indexOf(step) > i ? "done" : ""}>
-              {["Phone", "Code", "Details"][i]}
-            </li>
-          ))}
-        </ol>
+        <p className="hand eyebrow-hand">{details ? "almost there" : "welcome"}</p>
+        <h1 className="display-md">{details ? "Tell us about you" : "Sign in"}</h1>
 
-        {step === "phone" && (
-          <form onSubmit={request} className="login-form">
-            <p className="muted">We&apos;ll text you a 6-digit code. No password needed.</p>
-            <label className="field">Mobile number
-              <span className="phone-input">
-                <span className="cc">+91</span>
-                <input value={raw} onChange={(e) => setRaw(e.target.value.replace(/[^\d\s+-]/g, "").slice(0, 15))}
-                  inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" autoFocus aria-describedby="phone-hint" />
-              </span>
-            </label>
-            {raw && !e164 && <p className="form-err" id="phone-hint">Enter a 10-digit Indian mobile number.</p>}
-            <button className="clay-btn primary" disabled={!e164 || busy}>{busy ? "Sending…" : "Send code"}</button>
-            {!configured && <p className="fine">Demo mode: sign-in works once Supabase keys are added.</p>}
-          </form>
-        )}
-
-        {step === "code" && (
-          <form onSubmit={(e) => { e.preventDefault(); confirm(code); }} className="login-form">
-            <p className="muted">Enter the code sent to <strong>{pretty(phone)}</strong>.</p>
-            <input ref={codeRef} className="otp-input" value={code} aria-label="6-digit code"
-              onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); if (v.length === 6) confirm(v); }}
-              inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" maxLength={6} />
-            <button className="clay-btn primary" disabled={code.length !== 6 || busy}>{busy ? "Checking…" : "Verify"}</button>
-            <div className="login-alt">
-              <button type="button" className="link" onClick={() => { setStep("phone"); setErr(null); }}>Change number</button>
-              <button type="button" className="link" disabled={wait > 0 || busy} onClick={() => request()}>
-                {wait > 0 ? `Resend in ${wait}s` : "Resend code"}
-              </button>
-            </div>
-          </form>
-        )}
-
-        {step === "details" && profile && (
+        {!ready || (user && !profile) ? (
+          <p className="muted">Checking…</p>
+        ) : details && profile ? (
           <>
-            <p className="muted">Signed in as <strong>{pretty(profile.phone ?? phone)}</strong>. Save your details once and checkout fills itself.</p>
-            <DetailsForm profile={profile} cta="Save and continue" onSaved={async () => { await refresh(); router.replace(profile.role === "admin" && !asked ? "/admin" : next); }} />
+            <p className="muted">Signed in as <strong>{profile.email ?? user?.email}</strong>. Add your number and address once and checkout fills itself.</p>
+            <DetailsForm profile={profile} cta="Save and continue" onSaved={async () => { await refresh(); }} />
           </>
+        ) : (
+          <div className="login-form">
+            <p className="muted">Save your address, see past orders and track deliveries.</p>
+            <button className="google-btn" onClick={google} disabled={busy}>
+              <GoogleMark />
+              <span>{busy ? "Opening Google…" : "Continue with Google"}</span>
+            </button>
+          </div>
         )}
 
         {err && <p className="form-err" role="alert">{err}</p>}
-        {step !== "details" && <p className="fine">You can also <Link className="link" href="/shop">order without an account</Link>.</p>}
+        {!details && <p className="fine">You can also <Link className="link" href="/shop">order without an account</Link>.</p>}
       </div>
     </main>
   );
 }
 
-function pretty(p: string) {
-  const d = p.replace(/^\+91/, "");
-  return d.length === 10 ? `+91 ${d.slice(0, 5)} ${d.slice(5)}` : p;
+function GoogleMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  );
 }
 
 /** Only allow same-site redirects. */

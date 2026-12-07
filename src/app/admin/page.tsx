@@ -88,7 +88,7 @@ export default function Admin() {
   if (!admin) return (
     <main className="page">
       <h1 className="display-md">Kitchen</h1>
-      <p className="muted">This number ({profile?.phone}) isn&apos;t an admin, so the kitchen is hidden.</p>
+      <p className="muted">This account ({profile?.email ?? user.email}) isn&apos;t an admin, so the kitchen is hidden.</p>
       <Link className="link" href="/account">Go to your account →</Link>
     </main>
   );

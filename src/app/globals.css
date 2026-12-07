@@ -232,6 +232,9 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 /* ─── Login / account ────────────────────────────────── */
 .login-page { display: grid; place-items: center; min-height: 100svh; }
 .login-card { width: 100%; max-width: 460px; display: grid; gap: 14px; }
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; padding: 14px 18px; border-radius: 999px; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 16px; color: #1f1f1f; background: #fff; box-shadow: 0 1px 2px rgba(60,40,20,.18), 0 6px 18px rgba(122,62,38,.16); transition: transform .15s, box-shadow .15s; }
+.google-btn:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(60,40,20,.2), 0 10px 24px rgba(122,62,38,.2); }
+.google-btn:disabled { opacity: .7; cursor: progress; transform: none; }
 .login-steps { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 4px; }
 .login-steps li { flex: 1; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 7px 0; border-radius: 999px; background: rgba(122,62,38,.07); }
 .login-steps li.on { background: var(--terracotta); color: var(--sand-3); }

@@ -30,7 +30,7 @@ export default function Account() {
       <div className="page-head">
         <p className="hand eyebrow-hand">hello</p>
         <h1 className="display-md">{profile?.full_name || "Your account"}</h1>
-        <p className="muted">{profile?.phone}</p>
+        <p className="muted">{[profile?.email ?? user.email, profile?.phone].filter(Boolean).join(" · ")}</p>
         <div className="hero-cta">
           {admin && <Link className="clay-btn primary" href="/admin">Kitchen dashboard</Link>}
           <button className="clay-btn" onClick={async () => { await signOut(); router.replace("/"); }}>Sign out</button>
