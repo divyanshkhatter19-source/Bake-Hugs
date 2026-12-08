@@ -19,8 +19,8 @@ export default async function Category({ params }: { params: Promise<{ category:
   return (
     <main className="page">
       <div className="page-head">
-        <p className="hand eyebrow-hand">{cat.tagline}</p>
         <h1 className="display-md">{cat.name}</h1>
+        <p className="lede">{cat.tagline}</p>
       </div>
       <nav className="filters">
         <Link className="chip" href="/shop">All</Link>

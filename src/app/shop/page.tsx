@@ -8,8 +8,8 @@ export default function Shop() {
   return (
     <main className="page">
       <div className="page-head">
-        <p className="hand eyebrow-hand">the whole menu</p>
-        <h1 className="display-md">Shop</h1>
+        <h1 className="display-md">The menu</h1>
+        <p className="lede">Eggless, with no refined flour and no refined sugar. Everything is baked after you order it.</p>
       </div>
       <nav className="filters">
         <Link className="chip on" href="/shop">All</Link>

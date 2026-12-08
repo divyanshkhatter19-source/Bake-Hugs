@@ -26,7 +26,7 @@ export default function OrderPage({ params }: { params: Promise<{ code: string }
   return (
     <main className="page">
       <div className="page-head">
-        <p className="hand eyebrow-hand">{sent ? "sent! check WhatsApp" : "order"}</p>
+        <p className="hand eyebrow-hand">{sent ? "Sent. Finish it in WhatsApp" : "Your order"}</p>
         <h1 className="display-md">{o.code}</h1>
         <p className="muted">{o.customer.name} · {o.region} · deliver on/after {o.customer.date}</p>
       </div>

@@ -14,7 +14,7 @@ export default function ProductGallery({ slug, name }: { slug: string; name: str
   const [view, setView] = useState<"photo" | "3d">("photo");
   return (
     <div className="pd-gallery">
-      <div className="pd-view clay">
+      <div className="pd-view">
         {view === "photo" ? (
           <Image src={productImage(slug)} alt={name} fill priority sizes="(max-width: 900px) 100vw, 55vw" className="pd-photo" />
         ) : (

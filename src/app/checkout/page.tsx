@@ -83,7 +83,7 @@ export default function Checkout() {
   if (!hydrated) return <main className="page" />;
   if (!lines.length) return (
     <main className="page empty-state">
-      <p className="hand eyebrow-hand">nothing to send yet</p>
+      <p className="hand eyebrow-hand">Nothing to send yet</p>
       <h1 className="display-md">Your box is empty</h1>
       <div className="hero-cta"><Link className="clay-btn primary" href="/shop">Browse the menu</Link></div>
     </main>
@@ -94,7 +94,7 @@ export default function Checkout() {
   return (
     <main className="page">
       <div className="page-head">
-        <p className="hand eyebrow-hand">almost there</p>
+        <p className="hand eyebrow-hand">Almost there</p>
         <h1 className="display-md">Checkout</h1>
         {!user && <p className="muted"><Link className="link" href="/login?next=/checkout">Sign in</Link> to fill this in automatically next time.</p>}
       </div>

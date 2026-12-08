@@ -13,12 +13,12 @@ export default function Home() {
 
       <section id="hero" data-stage={idx("hero")} className="stage hero">
         <div className="hero-copy" data-reveal data-zone>
-          <p className="hand eyebrow-hand">baked with love, in Jaipur</p>
+          <p className="hand eyebrow-hand">An eggless bakery from Jaipur</p>
           <h1 className="display">Baked<br />with love</h1>
           <p className="lede">Cookies, brownies, millet breads and energy balls. No refined flour, no refined sugar, no egg.</p>
           <div className="hero-cta">
             <Link href="/shop" className="clay-btn primary">Order a box</Link>
-            <ScrollCue to="promise" className="clay-btn">Scroll the menu ↓</ScrollCue>
+            <ScrollCue to="promise" className="clay-btn">Scroll the menu</ScrollCue>
           </div>
         </div>
         <ul className="hero-facts">
@@ -40,13 +40,12 @@ export default function Home() {
         return (
           <section key={p.slug} id={p.slug} data-stage={idx(p.slug)} className={`stage product-stage copy-${side}`}>
             <div className="stage-copy" data-reveal data-zone>
-              {first && <p className="chapter hand">{cat.name}</p>}
-              <p className="eyebrow">{cat.name} · {String(i + 1).padStart(2, "0")}/{products.length}</p>
+              {first ? <p className="chapter hand">{cat.name}</p> : <p className="eyebrow">{cat.name}</p>}
               <h2 className="display-md">{p.name}</h2>
               <p className="lede">{p.blurb}</p>
-              <p className="fine">{p.shelfLife}{p.storage === "fridge" ? " · Delivered within Jaipur only" : ""}</p>
+              <p className="fine">{p.shelfLife}{p.storage === "fridge" ? ". Delivered within Jaipur only." : ""}</p>
               <div className="glass stage-buy"><AddToCart p={p} /></div>
-              <Link className="link" href={`/product/${p.slug}`}>See it up close →</Link>
+              <Link className="link" href={`/product/${p.slug}`}>See the details</Link>
             </div>
           </section>
         );

@@ -28,13 +28,13 @@ export default function CartDrawer() {
       <div className={"scrim" + (open ? " on" : "")} onClick={() => setOpen(false)} aria-hidden />
       <aside ref={panel} className={"drawer glass" + (open ? " on" : "")} aria-label="Your box" aria-hidden={!open} inert={!open} role="dialog" aria-modal="true">
         <div className="drawer-head">
-          <h2 className="display-sm">Your box {n > 0 && <span className="muted count">· {n} item{n > 1 ? "s" : ""}</span>}</h2>
+          <h2 className="display-sm">Your box {n > 0 && <span className="muted count">({n})</span>}</h2>
           <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">✕</button>
         </div>
 
         {lines.length === 0 ? (
           <div className="drawer-empty">
-            <p className="hand big">it&apos;s empty</p>
+            <p className="hand big">Your box is empty</p>
             <p className="muted">Cookies, brownies, millet breads… pick something sweet.</p>
             <Link href="/shop" className="clay-btn primary" onClick={() => setOpen(false)}>Browse the menu</Link>
           </div>

@@ -28,7 +28,7 @@ export default function Account() {
   return (
     <main className="page">
       <div className="page-head">
-        <p className="hand eyebrow-hand">hello</p>
+        <p className="hand eyebrow-hand">Hello</p>
         <h1 className="display-md">{profile?.full_name || "Your account"}</h1>
         <p className="muted">{[profile?.email ?? user.email, profile?.phone].filter(Boolean).join(" · ")}</p>
         <div className="hero-cta">
@@ -45,13 +45,13 @@ export default function Account() {
 
         <section>
           <p className="eyebrow">Your orders</p>
-          {orders.length === 0 ? <p className="muted">No orders yet. <Link className="link" href="/shop">Fill a box →</Link></p> : (
+          {orders.length === 0 ? <p className="muted">No orders yet. <Link className="link" href="/shop">Fill a box</Link></p> : (
             <div className="grid">
               {orders.map((o) => (
                 <Link key={o.code} href={`/orders/${o.code}`} className="glass panel">
                   <strong>{o.code}</strong>
                   <p className="muted">{new Date(o.created_at).toLocaleDateString("en-IN")} · {inr(o.total)}</p>
-                  <p className="link">{STATUS_LABEL[o.status]} →</p>
+                  <p className="link">{STATUS_LABEL[o.status]}</p>
                 </Link>
               ))}
             </div>

@@ -59,7 +59,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <dl className="pd-facts">
             <div><dt>Shelf life</dt><dd>{p.shelfLife}</dd></div>
             <div><dt>Delivery</dt><dd>{travel}</dd></div>
-            <div><dt>Always</dt><dd>{promises.slice(0, 3).join(" · ")}</dd></div>
+            <div><dt>Always</dt><dd>{promises.slice(0, 3).join(", ")}</dd></div>
           </dl>
         </div>
       </div>
@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <section className="related">
           <div className="section-head">
             <h2 className="display-sm">More {cat.name.toLowerCase()}</h2>
-            <Link className="link" href={`/shop/${cat.slug}`}>See all →</Link>
+            <Link className="link" href={`/shop/${cat.slug}`}>See all</Link>
           </div>
           <div className="grid">{related.map((r) => <ProductTile key={r.slug} p={r} />)}</div>
         </section>

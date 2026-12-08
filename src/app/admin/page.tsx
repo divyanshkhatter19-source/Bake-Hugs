@@ -89,14 +89,14 @@ export default function Admin() {
     <main className="page">
       <h1 className="display-md">Kitchen</h1>
       <p className="muted">This account ({profile?.email ?? user.email}) isn&apos;t an admin, so the kitchen is hidden.</p>
-      <Link className="link" href="/account">Go to your account →</Link>
+      <Link className="link" href="/account">Go to your account</Link>
     </main>
   );
 
   return (
     <main className="page admin">
       <div className="page-head">
-        <p className="hand eyebrow-hand">hello {profile?.full_name?.split(" ")[0] || "Rashi"}</p>
+        <p className="hand eyebrow-hand">Hello {profile?.full_name?.split(" ")[0] || "Rashi"}</p>
         <h1 className="display-md">Kitchen</h1>
         <div className="hero-cta">
           <Link className="clay-btn" href="/account">Your details</Link>

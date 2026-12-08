@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Manrope, Caveat } from "next/font/google";
+import { Bodoni_Moda, Jost } from "next/font/google";
 import "./globals.css";
 import Toolbar from "@/components/Toolbar";
 import CartDrawer from "@/components/CartDrawer";
@@ -8,9 +8,8 @@ import { AuthProvider } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
 import Toast from "@/components/Toast";
 
-const display = Fraunces({ subsets: ["latin"], variable: "--f-display", axes: ["SOFT", "opsz"] });
-const body = Manrope({ subsets: ["latin"], variable: "--f-body" });
-const hand = Caveat({ subsets: ["latin"], variable: "--f-hand" });
+const display = Bodoni_Moda({ subsets: ["latin"], variable: "--f-display", style: ["normal", "italic"], axes: ["opsz"] });
+const body = Jost({ subsets: ["latin"], variable: "--f-body" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -19,11 +18,11 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Bake Hugs", type: "website", locale: "en_IN", images: ["/products/vanilla-choco-chunk.jpg"] },
   twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { themeColor: "#DFBFA0" };
+export const viewport: Viewport = { themeColor: "#E6CDB2" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <div className="grain" aria-hidden />

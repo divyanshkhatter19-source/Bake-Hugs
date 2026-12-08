@@ -22,16 +22,14 @@ export default function Toolbar() {
     return () => { window.removeEventListener("keydown", k); if (closeT.current) clearTimeout(closeT.current); };
   }, []);
 
-  // magnetic hover on toolbar items
+
+  // the bar turns solid once the page moves under it
+  const [solid, setSolid] = useState(false);
   useEffect(() => {
-    const items = bar.current?.querySelectorAll<HTMLElement>("[data-mag]") ?? [];
-    const on = (e: PointerEvent) => {
-      const el = e.currentTarget as HTMLElement, r = el.getBoundingClientRect();
-      el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.18}px, ${(e.clientY - r.top - r.height / 2) * 0.25}px)`;
-    };
-    const off = (e: PointerEvent) => ((e.currentTarget as HTMLElement).style.transform = "");
-    items.forEach((el) => { el.addEventListener("pointermove", on); el.addEventListener("pointerleave", off); });
-    return () => items.forEach((el) => { el.removeEventListener("pointermove", on); el.removeEventListener("pointerleave", off); });
+    const on = () => setSolid(window.scrollY > 24);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
   }, []);
 
   const hydrated = useHydrated();
@@ -39,21 +37,23 @@ export default function Toolbar() {
   const initial = user ? profile?.full_name?.trim()[0] : undefined;
 
   return (
-    <header className="toolbar glass" ref={bar} onMouseLeave={closeSoon}>
-      <Link href="/" className="brand" data-mag aria-label="Bake Hugs home">
-        <span className="brand-mark" aria-hidden>♥</span> Bake Hugs
-      </Link>
-      <nav className="tb-links">
-        <button data-mag className="tb-link" aria-expanded={menu} onClick={() => setMenu((m) => !m)} onMouseEnter={openMenu}>
-          Shop <span className={"chev" + (menu ? " up" : "")}>⌄</span>
+    <header className={"toolbar" + (solid || menu ? " solid" : "")} ref={bar} onMouseLeave={closeSoon}>
+      <nav className="tb-links" aria-label="Main">
+        <button className="tb-link" aria-expanded={menu} onClick={() => setMenu((m) => !m)} onMouseEnter={openMenu}>
+          Shop <span className={"chev" + (menu ? " up" : "")} aria-hidden />
         </button>
-        <Link data-mag className="tb-link hide-sm" href="/#promise">Our promise</Link>
-        <Link data-mag className="tb-link hide-sm" href="/track">Track order</Link>
+        <Link className="tb-link hide-sm" href="/#promise">Our promise</Link>
+        <Link className="tb-link hide-sm" href="/track">Track order</Link>
       </nav>
+      <Link href="/" className="brand" aria-label="Bake Hugs home">Bake Hugs</Link>
       <div className="tb-right">
-        <Link data-mag href={admin ? "/admin" : user ? "/account" : "/login"} className="tb-avatar" aria-label="Account">{initial ? initial.toUpperCase() : "☺"}</Link>
-        <button data-mag className="clay-btn tb-cart" onClick={() => setOpen(true)}>
-          Cart {n > 0 && <span className="badge" aria-label={`${n} items`}>{n}</span>}
+        <Link href={admin ? "/admin" : user ? "/account" : "/login"} className={"tb-avatar" + (initial ? " on" : "")} aria-label={user ? "Your account" : "Sign in"}>
+          {initial ? initial.toUpperCase() : (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><circle cx="12" cy="8.5" r="3.6" /><path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4" strokeLinecap="round" /></svg>
+          )}
+        </Link>
+        <button className="clay-btn tb-cart" onClick={() => setOpen(true)} aria-label={n ? `Your box, ${n} item${n > 1 ? "s" : ""}` : "Your box"}>
+          Box {n > 0 && <span className="badge" aria-hidden>{n}</span>}
         </button>
       </div>
       {menu && (
@@ -64,7 +64,7 @@ export default function Toolbar() {
               <span>{c.tagline}</span>
             </Link>
           ))}
-          <Link href="/shop" className="mega-item all" onClick={() => setMenu(false)}><strong>All products →</strong></Link>
+          <Link href="/shop" className="mega-item all" onClick={() => setMenu(false)}><strong>See the whole menu</strong></Link>
         </div>
       )}
     </header>

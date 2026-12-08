@@ -41,7 +41,7 @@ function Login() {
   return (
     <main className="page login-page">
       <div className="glass panel login-card">
-        <p className="hand eyebrow-hand">{details ? "almost there" : "welcome"}</p>
+        <p className="hand eyebrow-hand">{details ? "Almost there" : "Welcome"}</p>
         <h1 className="display-md">{details ? "Tell us about you" : "Sign in"}</h1>
 
         {!ready || (user && !profile) ? (
