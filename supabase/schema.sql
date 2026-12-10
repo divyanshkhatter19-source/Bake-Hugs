@@ -1,6 +1,6 @@
 -- Bake Hugs database. Applied to the Supabase project "bake-hugs".
 -- Re-runnable: safe to paste into Dashboard → SQL → New query.
--- Sign-in is with Google (Authentication → Sign In / Providers → Google).
+-- Sign-in is email + password (Authentication → Sign In / Providers → Email).
 
 -- ─── Tables ────────────────────────────────────────────────────────────
 create table if not exists public.profiles (
@@ -216,8 +216,8 @@ do $$ begin
 end $$;
 
 
--- ─── Admins by Google email ───────────────────────────────────────────
--- Emails listed here get role 'admin' when they sign in with Google. Not readable through the API.
+-- ─── Admins by email ───────────────────────────────────────────
+-- Emails listed here get role 'admin' when they sign up or sign in. Not readable through the API.
 create table if not exists public.admin_emails (
   email text primary key check (email = lower(email) and email like '%@%'),
   note text
@@ -255,3 +255,18 @@ create trigger admin_emails_promote after insert on public.admin_emails
 drop table if exists public.admin_phones;
 
 -- To make someone an admin: insert into public.admin_emails (email) values ('name@gmail.com');
+
+-- ─── Admin rights need a confirmed email ──────────────────
+-- With email + password sign-up anyone can register any address, so admin rights
+-- only count once that address has been confirmed through the emailed link.
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = ''
+as $$
+  select exists(
+    select 1 from public.profiles p
+    join auth.users u on u.id = p.id
+    where p.id = (select auth.uid()) and p.role = 'admin' and u.email_confirmed_at is not null
+  )
+$$;
+revoke execute on function public.is_admin() from anon, public;
+grant execute on function public.is_admin() to authenticated;

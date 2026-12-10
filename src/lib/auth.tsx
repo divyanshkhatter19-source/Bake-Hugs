@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "./supabase/client";
 import { toIndianE164 } from "./validate";
+import { resetLinkFresh } from "./authLinks";
 
 export type Profile = {
   id: string;
@@ -52,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [loadProfile]);
 
   const value = useMemo<Auth>(
-    () => ({ user, profile, ready, admin: profile?.role === "admin", refresh: () => loadProfile(user) }),
+    () => ({ user, profile, ready, admin: profile?.role === "admin" && !!user?.email_confirmed_at, refresh: () => loadProfile(user) }),
     [user, profile, ready, loadProfile]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -64,27 +65,48 @@ export function useUser() {
   return v;
 }
 
-/** Sends the visitor to Google; they come back through /auth/callback. */
-export async function signInWithGoogle(next?: string | null): Promise<{ error: string | null }> {
+const callbackUrl = (next?: string | null) => {
   const cb = new URL("/auth/callback", location.origin);
   if (next) cb.searchParams.set("next", next);
-  const { data, error } = await supabase().auth.signInWithOAuth({
-    provider: "google",
-    options: { redirectTo: cb.toString(), queryParams: { prompt: "select_account" }, skipBrowserRedirect: true },
+  return cb.toString();
+};
+
+export async function signUpWithEmail(input: { name: string; email: string; password: string; next?: string | null }) {
+  const { data, error } = await supabase().auth.signUp({
+    email: input.email.trim().toLowerCase(),
+    password: input.password,
+    options: { data: { full_name: input.name.trim() }, emailRedirectTo: callbackUrl(input.next) },
   });
-  if (error || !data.url) return { error: friendly(error?.message ?? "Couldn't start Google sign-in.") };
-  // If Google isn't switched on, Supabase answers with an error instead of a redirect:
-  // show that here rather than sending the visitor to a raw error page.
-  try {
-    const res = await fetch(data.url, { redirect: "manual" });
-    if (res.type !== "opaqueredirect" && !(res.status >= 300 && res.status < 400)) {
-      const body = await res.json().catch(() => ({}));
-      return { error: friendly(body.msg || body.error_description || `Sign-in failed (${res.status}).`) };
-    }
-  } catch { /* network hiccup: let the redirect try anyway */ }
-  location.assign(data.url);
-  return { error: null };
+  if (error) return { error: friendly(error.message), confirm: false };
+  // With email confirmation on, an address that already has an account comes back with no identities.
+  if (data.user && data.user.identities?.length === 0)
+    return { error: "There's already an account with this email. Sign in instead, or reset your password.", confirm: false };
+  return { error: null, confirm: !data.session };
 }
+
+export async function signInWithEmail(email: string, password: string) {
+  const { error } = await supabase().auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  return { error: error ? friendly(error.message) : null };
+}
+
+/** Emails a one-time link that signs the person in and opens /reset-password. */
+export async function sendPasswordReset(email: string) {
+  const { error } = await supabase().auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: callbackUrl("/reset-password") });
+  return { error: error ? friendly(error.message) : null };
+}
+
+export async function resendConfirmation(email: string) {
+  const { error } = await supabase().auth.resend({ type: "signup", email: email.trim().toLowerCase(), options: { emailRedirectTo: callbackUrl() } });
+  return { error: error ? friendly(error.message) : null };
+}
+
+export async function updatePassword(password: string) {
+  const { error } = await supabase().auth.updateUser({ password });
+  return { error: error ? friendly(error.message) : null };
+}
+
+/** True while the session came from a reset link sent in the last 30 minutes. */
+export const resetStillValid = resetLinkFresh;
 
 export async function saveProfile(id: string, p: Partial<ProfileInput>) {
   const clean = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
@@ -100,7 +122,12 @@ export async function signOut() { await supabase().auth.signOut(); }
 
 function friendly(msg: string) {
   const m = msg.toLowerCase();
-  if (m.includes("provider is not enabled") || m.includes("unsupported provider"))
-    return "Google sign-in isn't switched on yet. Please order on WhatsApp for now.";
+  if (m.includes("invalid login credentials")) return "That email and password don't match. Try again or reset your password.";
+  if (m.includes("email not confirmed")) return "Confirm your email first: open the link we sent to your inbox.";
+  if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Wait a few minutes and try again.";
+  if (m.includes("should be different")) return "Choose a password you haven't used here before.";
+  if (m.includes("password should be") || m.includes("weak password")) return "Choose a stronger password: at least 8 characters, mixing letters and numbers.";
+  if (m.includes("signups not allowed") || m.includes("email logins are disabled")) return "New accounts are paused right now. Please order on WhatsApp.";
+  if (m.includes("error sending")) return "We couldn't send the email just now. Please try again in a minute.";
   return msg;
 }

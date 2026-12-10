@@ -1,25 +1,27 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseForRoute } from "@/lib/supabase/server";
+import { landing, linkError, resetLinkFresh } from "@/lib/authLinks";
 
-/** Google sends people back here; swap the one-time code for a session, then let /login route them. */
+/** Email links (confirm sign-up, reset password) arrive here with a one-time code from the same browser. */
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
-  const next = url.searchParams.get("next");
-  const back = new URL("/login", url.origin);
-  if (next && next.startsWith("/") && !next.startsWith("//")) back.searchParams.set("next", next);
+  if (url.searchParams.get("error") || !code) return NextResponse.redirect(linkError(url.origin, url.searchParams, "That link didn't work. Please try again."));
 
-  const oauthError = url.searchParams.get("error_description") || url.searchParams.get("error");
-  if (oauthError || !code) {
-    back.searchParams.set("error", oauthError || "Google sign-in was cancelled.");
-    return NextResponse.redirect(back);
-  }
-
-  const res = NextResponse.redirect(back);
-  const { error } = await supabaseForRoute(req, res).auth.exchangeCodeForSession(code);
+  const res = NextResponse.redirect(landing(url.origin, url.searchParams.get("next")));
+  const sb = supabaseForRoute(req, res);
+  const { data, error } = await sb.auth.exchangeCodeForSession(code);
   if (error) {
-    back.searchParams.set("error", "Couldn't finish signing in. Please try again.");
-    return NextResponse.redirect(back);
+    // usually: opened in a different browser from the one that asked for it, or already used
+    const p = new URLSearchParams({ error_code: error.code ?? "", error_description: "" });
+    if (error.code !== "otp_expired") p.set("error_description", "Open the link in the same browser you used on our site, or request a new one.");
+    return NextResponse.redirect(linkError(url.origin, p, "That link didn't work."));
+  }
+  // reset links sign people in: refuse (and sign straight back out) once 30 minutes have passed
+  if (landing(url.origin, url.searchParams.get("next")).pathname === "/reset-password" && !resetLinkFresh(data.session?.user)) {
+    const out = NextResponse.redirect(linkError(url.origin, new URLSearchParams({ error_code: "otp_expired" }), ""));
+    await sb.auth.signOut({ scope: "local" }); // revoke the session it just created; its cookies are never sent
+    return out;
   }
   return res;
 }
