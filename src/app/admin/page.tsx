@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { brand } from "@/lib/menu";
 import { useRouter } from "next/navigation";
 import { useUser, signOut } from "@/lib/auth";
 import { supabase } from "@/lib/supabase/client";
@@ -88,7 +89,7 @@ export default function Admin() {
   if (!admin) return (
     <main className="page">
       <h1 className="display-md">Kitchen</h1>
-      <p className="muted">This account ({profile?.email ?? user.email}) isn&apos;t an admin, so the kitchen is hidden.</p>
+      <p className="muted">This account ({profile?.email ?? user.email}) isn&apos;t an admin, so the kitchen is hidden. Sign in with {brand.email} to see orders.</p>
       <Link className="link" href="/account">Go to your account</Link>
     </main>
   );

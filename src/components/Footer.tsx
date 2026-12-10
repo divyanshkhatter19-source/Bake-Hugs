@@ -22,6 +22,7 @@ export default function Footer() {
         <div className="foot-col">
           <h2>Say hello</h2>
           <a href={`https://wa.me/${brand.whatsapp}`} target="_blank" rel="noreferrer">WhatsApp +{brand.whatsapp.replace(/^91/, "91 ")}</a>
+          <a href={`mailto:${brand.email}`}>{brand.email}</a>
           <a href={`https://instagram.com/${brand.instagram}`} target="_blank" rel="noreferrer">Instagram @{brand.instagram}</a>
         </div>
       </div>

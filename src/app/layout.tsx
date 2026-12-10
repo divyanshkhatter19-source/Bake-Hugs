@@ -6,6 +6,7 @@ import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
 import { AuthProvider } from "@/lib/auth";
 import { SITE_URL } from "@/lib/site";
+import { brand } from "@/lib/menu";
 import Toast from "@/components/Toast";
 
 const display = Bodoni_Moda({ subsets: ["latin"], variable: "--f-display", style: ["normal", "italic"], axes: ["opsz"] });
@@ -18,6 +19,17 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Bake Hugs", type: "website", locale: "en_IN", images: ["/products/vanilla-choco-chunk.jpg"] },
   twitter: { card: "summary_large_image" },
 };
+const business = {
+  "@context": "https://schema.org",
+  "@type": "Bakery",
+  name: brand.name,
+  url: SITE_URL,
+  email: brand.email,
+  telephone: `+${brand.whatsapp}`,
+  address: { "@type": "PostalAddress", addressLocality: brand.city, addressCountry: "IN" },
+  sameAs: [`https://instagram.com/${brand.instagram}`],
+};
+
 export const viewport: Viewport = { themeColor: "#E6CDB2" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -32,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div id="main">{children}</div>
           <Footer />
           <Toast />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(business) }} />
         </AuthProvider>
       </body>
     </html>

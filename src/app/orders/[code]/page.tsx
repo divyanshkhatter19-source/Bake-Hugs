@@ -19,7 +19,7 @@ export default function OrderPage({ params }: { params: Promise<{ code: string }
   }, [code]);
 
   if (o === undefined) return <main className="page"><p className="muted">Looking up {code}…</p></main>;
-  if (!o) return <main className="page"><h1 className="display-md">We couldn't find {code}</h1><p className="lede">Check the code, or ask us on <a className="link" href={`https://wa.me/${brand.whatsapp}`}>WhatsApp</a>.</p></main>;
+  if (!o) return <main className="page"><h1 className="display-md">We couldn't find {code}</h1><p className="lede">Check the code, or ask us on <a className="link" href={`https://wa.me/${brand.whatsapp}`}>WhatsApp</a> or at <a className="link" href={`mailto:${brand.email}`}>{brand.email}</a>.</p></main>;
 
   const at = STATUSES.indexOf(o.status as (typeof STATUSES)[number]);
   const when = (s: string) => o.events?.find((e) => e.status === s)?.at;

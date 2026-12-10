@@ -82,6 +82,8 @@ export const brand = {
   name: "Bake Hugs",
   curator: "Rashi Khattar",
   instagram: "bakehugs_rashi",
+  /** public contact address; also the admin account (see admin_emails in Supabase) */
+  email: "bakehugsrashi@gmail.com",
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919460974055",
   city: "Jaipur",
 };

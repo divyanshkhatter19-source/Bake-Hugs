@@ -18,7 +18,7 @@ Customers create an account at `/login` with their email and a password, then sa
 5. Optional, so email links also work on another device: in Authentication → Emails → Templates, change the link in *Reset password* to
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery` and in *Confirm signup* to
    `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup`. With the default templates, links must be opened in the browser that asked for them.
-6. Admins: run `insert into public.admin_emails (email) values ('rashi@example.com');` (lower case) in the SQL editor. The account with that email lands on `/admin`, the kitchen, and is promoted even if it already exists.
+6. Admin: **bakehugsrashi@gmail.com** is in `admin_emails`. Create an account at `/login` with that email and confirm it; it then lands on `/admin`, the kitchen. To add another admin, run `insert into public.admin_emails (email) values ('someone@example.com');` (lower case) in the SQL editor. The same address is shown as the bakery's contact email (`brand.email` in `src/lib/menu.ts`).
 
 ## Where things live
 - `src/lib/menu.ts`: every product, size and price. Edit the menu here, then run `npm run menu:sql` and paste the printed SQL into the Supabase SQL editor. The database prices every order from `menu_items`, so a price edited in the browser is ignored.

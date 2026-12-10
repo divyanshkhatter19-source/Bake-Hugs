@@ -33,7 +33,8 @@ function Login() {
   const [err, setErr] = useState<string | null>(params.get("error"));
   const [note, setNote] = useState<string | null>(null);
 
-  const needsDetails = !!profile && (!profile.full_name || !profile.phone);
+  // admins go straight to the kitchen; customers save their number and address once
+  const needsDetails = !!profile && !admin && (!profile.full_name || !profile.phone);
   const dest = admin && !asked ? "/admin" : next;
 
   // Signed in: finish details once, then go on (admins land in the kitchen).
