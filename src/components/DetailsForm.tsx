@@ -55,7 +55,7 @@ export default function DetailsForm({ profile, cta = "Save details", onSaved }: 
         </label>
       </div>
       {!pinOk && <p className="form-err">Enter a 6-digit PIN code.</p>}
-      <button className="clay-btn primary" disabled={!valid || busy}>{busy ? "Saving…" : cta}</button>
+      <button className={"clay-btn primary" + (busy ? " is-busy" : "")} disabled={!valid || busy} aria-busy={busy}>{busy ? <><span className="spinner sm" aria-hidden /> Saving…</> : cta}</button>
       {msg && <p className={msg.ok ? "fine" : "form-err"} role="status">{msg.text}</p>}
     </form>
   );

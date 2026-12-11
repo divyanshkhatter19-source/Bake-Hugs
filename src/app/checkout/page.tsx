@@ -150,8 +150,8 @@ export default function Checkout() {
           )}
           {err && <p className="quote warn" role="alert">{err}</p>}
 
-          <button className="clay-btn primary block co-send" disabled={busy}>
-            {busy ? "Opening WhatsApp…" : `Send order on WhatsApp · ${inr(total)}`}
+          <button className={"clay-btn primary block co-send" + (busy ? " is-busy" : "")} disabled={busy} aria-busy={busy}>
+            {busy ? <><span className="spinner sm" aria-hidden /> Opening WhatsApp…</> : `Send order on WhatsApp · ${inr(total)}`}
           </button>
           <p className="fine">This opens WhatsApp with everything filled in. Rashi confirms the delivery charge and shares UPI details there.</p>
         </form>

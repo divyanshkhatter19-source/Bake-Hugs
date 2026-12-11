@@ -139,8 +139,8 @@ function Login() {
               </div>
             )}
 
-            <button className="clay-btn primary block" disabled={busy}>
-              {busy ? "One moment…" : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
+            <button className={"clay-btn primary block" + (busy ? " is-busy" : "")} disabled={busy} aria-busy={busy}>
+              {busy ? <><span className="spinner sm" aria-hidden /> One moment…</> : mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
             </button>
             {mode === "forgot" && <button type="button" className="link center" onClick={() => go("signin")}>Back to sign in</button>}
           </form>

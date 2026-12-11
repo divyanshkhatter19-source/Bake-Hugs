@@ -66,7 +66,7 @@ export default function ResetPassword() {
               <label htmlFor="pw-again">Type it again</label>
               <PasswordInput id="pw-again" value={pw2} onChange={setPw2} autoComplete="new-password" />
             </div>
-            <button className="clay-btn primary block" disabled={busy}>{busy ? "Saving…" : "Save new password"}</button>
+            <button className={"clay-btn primary block" + (busy ? " is-busy" : "")} disabled={busy} aria-busy={busy}>{busy ? <><span className="spinner sm" aria-hidden /> Saving…</> : "Save new password"}</button>
           </form>
         )}
         {err && <p className="form-err" role="alert">{err}</p>}

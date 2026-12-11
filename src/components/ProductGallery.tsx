@@ -20,11 +20,11 @@ export default function ProductGallery({ slug, name }: { slug: string; name: str
         ) : (
           <ProductViewer slug={slug} />
         )}
-        {view === "3d" && <p className="pd-hint">Drag to turn · pinch to zoom</p>}
+        {view === "3d" && <p className="pd-hint">Drag to turn, pinch to zoom</p>}
       </div>
       <div className="pd-switch" role="tablist" aria-label="View">
-        <button role="tab" aria-selected={view === "photo"} className={"chip" + (view === "photo" ? " on" : " ghost")} onClick={() => setView("photo")}>Photo</button>
-        <button role="tab" aria-selected={view === "3d"} className={"chip" + (view === "3d" ? " on" : " ghost")} onClick={() => setView("3d")}>Turn it in 3D</button>
+        <button role="tab" aria-selected={view === "photo"} onClick={() => setView("photo")}>Photo</button>
+        <button role="tab" aria-selected={view === "3d"} onClick={() => setView("3d")}>Turn it in 3D</button>
       </div>
     </div>
   );

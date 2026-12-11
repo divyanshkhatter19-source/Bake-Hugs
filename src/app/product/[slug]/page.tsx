@@ -59,7 +59,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <dl className="pd-facts">
             <div><dt>Shelf life</dt><dd>{p.shelfLife}</dd></div>
             <div><dt>Delivery</dt><dd>{travel}</dd></div>
-            <div><dt>Always</dt><dd>{promises.slice(0, 3).join(", ")}</dd></div>
+            <div><dt>Always</dt><dd>{promises.slice(0, 3).map((x, i) => (i ? x[0].toLowerCase() + x.slice(1) : x)).join(", ")}.</dd></div>
           </dl>
         </div>
       </div>

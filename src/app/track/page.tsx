@@ -14,18 +14,18 @@ export default function Track() {
     <main className="page">
       <div className="page-head"><p className="hand eyebrow-hand">Where&apos;s my box?</p><h1 className="display-md">Track your order</h1></div>
       <form className="glass panel form" style={{ maxWidth: 520 }} onSubmit={(e) => { e.preventDefault(); if (code.trim()) router.push(`/orders/${code.trim().toUpperCase()}`); }}>
-        <label className="field">Order code<input value={code} onChange={(e) => setCode(e.target.value)} placeholder="BH-XXXXX" /></label>
+        <label className="field">Order code<input value={code} onChange={(e) => setCode(e.target.value)} placeholder="BH-XXXXXX" autoCapitalize="characters" spellCheck={false} /></label>
         <button className="clay-btn primary">Track</button>
       </form>
       {mine.length > 0 && (
         <section style={{ marginTop: 30 }}>
           <p className="eyebrow">Orders from this device</p>
-          <div className="grid">
+          <div className="order-links">
             {mine.map((o) => (
-              <Link key={o.code} href={`/orders/${o.code}`} className="glass panel">
+              <Link key={o.code} href={`/orders/${o.code}`} className="order-link">
                 <strong>{o.code}</strong>
-                <p className="muted">{new Date(o.created_at).toLocaleDateString("en-IN")} · {inr(o.total)}</p>
-                <p className="link">{STATUS_LABEL[o.status]}</p>
+                <span className="muted">{new Date(o.created_at).toLocaleDateString("en-IN", { dateStyle: "medium" })}, {inr(o.total)}</span>
+                <span className="status">{STATUS_LABEL[o.status]}</span>
               </Link>
             ))}
           </div>
